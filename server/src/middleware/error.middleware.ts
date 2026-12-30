@@ -8,7 +8,11 @@ export const errorHandler = (
   _next: NextFunction
 ) => {
   let statusCode = err.statusCode || 500;
-  let message = err.message || "Internal Server Error";
+  let message =
+    err.message ||
+    err?.error?.description ||
+    err?.error?.reason ||
+    "Internal Server Error";
 
   if (err.name === "CastError") {
     statusCode = 400;

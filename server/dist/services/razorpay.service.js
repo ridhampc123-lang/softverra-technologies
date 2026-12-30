@@ -58,18 +58,29 @@ class RazorpayService {
         const expectedPaise = typeof params.amountPaise === "number" && params.amountPaise > 0
             ? Math.round(params.amountPaise)
             : career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_PAISE;
-        const order = await client.orders.create({
-            amount: expectedPaise,
-            currency: career_assistance_constants_js_1.CAREER_ASSISTANCE_CURRENCY,
-            receipt: params.registrationReference.slice(0, 40),
-            notes: {
-                program: career_assistance_constants_js_1.CAREER_ASSISTANCE_PROGRAM_NAME,
-                registrationReference: params.registrationReference,
-                registrationId: params.registrationId,
-                candidateEmail: params.candidateEmail,
-                candidateName: params.candidateName,
-            },
-        });
+        let order;
+        try {
+            order = await client.orders.create({
+                amount: expectedPaise,
+                currency: career_assistance_constants_js_1.CAREER_ASSISTANCE_CURRENCY,
+                receipt: params.registrationReference.slice(0, 40),
+                notes: {
+                    program: career_assistance_constants_js_1.CAREER_ASSISTANCE_PROGRAM_NAME,
+                    registrationReference: params.registrationReference,
+                    registrationId: params.registrationId,
+                    candidateEmail: params.candidateEmail,
+                    candidateName: params.candidateName,
+                },
+            });
+        }
+        catch (err) {
+            const rzpMsg = err?.error?.description ||
+                err?.error?.reason ||
+                err?.message ||
+                "Failed to create Razorpay order.";
+            console.error("[Razorpay CareerAssistance Order Error]", rzpMsg);
+            throw new api_error_js_1.ApiError(err?.statusCode || 502, rzpMsg);
+        }
         if (!order ||
             !order.id ||
             Number(order.amount) !== expectedPaise ||
@@ -192,12 +203,23 @@ class RazorpayService {
         if (!Number.isFinite(amountPaise) || amountPaise < 100) {
             throw new api_error_js_1.ApiError(400, "Invalid order amount. Minimum payable amount is ₹1.");
         }
-        const order = await client.orders.create({
-            amount: amountPaise,
-            currency,
-            receipt: params.receipt.slice(0, 40),
-            notes: params.notes || {},
-        });
+        let order;
+        try {
+            order = await client.orders.create({
+                amount: amountPaise,
+                currency,
+                receipt: params.receipt.slice(0, 40),
+                notes: params.notes || {},
+            });
+        }
+        catch (err) {
+            const rzpMsg = err?.error?.description ||
+                err?.error?.reason ||
+                err?.message ||
+                "Failed to create Razorpay order.";
+            console.error("[Razorpay Dynamic Order Error]", rzpMsg);
+            throw new api_error_js_1.ApiError(err?.statusCode || 502, rzpMsg);
+        }
         if (!order ||
             !order.id ||
             Number(order.amount) !== amountPaise ||

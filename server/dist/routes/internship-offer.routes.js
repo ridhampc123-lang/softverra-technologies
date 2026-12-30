@@ -137,12 +137,19 @@ exports.internshipOfferPublicRouter.post("/:offerNumber/razorpay/order", async (
         if (offer.paymentStatus === "paid" || offer.paymentStatus === "free") {
             return res.status(400).json({ success: false, message: "Fee is already settled." });
         }
+        const amountPaise = Math.round(Number(offer.amountInr || 0) * 100);
+        if (amountPaise < 100) {
+            return res.status(400).json({
+                success: false,
+                message: "Order amount must be at least ₹1 (100 paise) for online payment.",
+            });
+        }
         const rzp = razorpay_service_js_1.RazorpayService.getClient();
         const { keyId } = razorpay_service_js_1.RazorpayService.getCredentials();
         const order = await rzp.orders.create({
-            amount: Math.round(offer.amountInr * 100),
+            amount: amountPaise,
             currency: "INR",
-            receipt: offer.offerNumber,
+            receipt: offer.offerNumber.slice(0, 40),
             notes: {
                 offerNumber: offer.offerNumber,
                 studentEmail: offer.email,
@@ -161,9 +168,14 @@ exports.internshipOfferPublicRouter.post("/:offerNumber/razorpay/order", async (
         });
     }
     catch (error) {
+        const rzpMessage = error?.error?.description ||
+            error?.error?.reason ||
+            error?.message ||
+            "Failed to create payment order";
+        console.error("[InternshipOffer Razorpay Order Error]", rzpMessage);
         return res.status(error?.statusCode || 500).json({
             success: false,
-            message: error.message || "Failed to create payment order",
+            message: rzpMessage,
         });
     }
 });
