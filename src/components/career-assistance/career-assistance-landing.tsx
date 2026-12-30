@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { getCareerAssistancePublicConfig } from "@/lib/api/career-assistance-api";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -142,6 +143,17 @@ const FAQ_ITEMS = [
 
 export function CareerAssistanceLanding() {
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [feeInr, setFeeInr] = useState<number>(299);
+
+  useEffect(() => {
+    getCareerAssistancePublicConfig()
+      .then((cfg) => {
+        if (typeof cfg?.feeInr === "number") {
+          setFeeInr(cfg.feeInr);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const scrollToRegistration = useCallback(() => {
     const el = document.getElementById("career-assistance-register");
@@ -167,7 +179,7 @@ export function CareerAssistanceLanding() {
                   Softverra Career Assistance Program
                 </span>
                 <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-100/90 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold">
-                  ₹299 – One-Time Payment
+                  ₹{feeInr} – One-Time Payment
                 </span>
               </div>
 
@@ -497,12 +509,12 @@ export function CareerAssistanceLanding() {
               </span>
               <div className="flex items-baseline gap-2">
                 <span className="font-heading text-5xl font-extrabold text-slate-950 dark:text-white">
-                  ₹299
+                  ₹{feeInr}
                 </span>
                 <span className="text-xs font-semibold text-slate-500">One-Time Fee</span>
               </div>
               <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                ₹299 – One-Time Registration &amp; Initial Guidance Fee
+                ₹{feeInr} – One-Time Registration &amp; Initial Guidance Fee
               </p>
               <Button
                 type="button"
@@ -517,7 +529,7 @@ export function CareerAssistanceLanding() {
 
             <div className="md:col-span-7 space-y-3.5">
               <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                What your ₹299 covers
+                What your ₹{feeInr} covers
               </h3>
               <ul className="space-y-2.5">
                 {FEE_INCLUDES.map((item) => (

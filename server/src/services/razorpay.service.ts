@@ -81,11 +81,16 @@ export class RazorpayService {
     registrationId: string;
     candidateEmail: string;
     candidateName: string;
+    amountPaise?: number;
   }) {
     const client = this.getClient();
+    const expectedPaise =
+      typeof params.amountPaise === "number" && params.amountPaise > 0
+        ? Math.round(params.amountPaise)
+        : CAREER_ASSISTANCE_FEE_PAISE;
 
     const order = await client.orders.create({
-      amount: CAREER_ASSISTANCE_FEE_PAISE,
+      amount: expectedPaise,
       currency: CAREER_ASSISTANCE_CURRENCY,
       receipt: params.registrationReference.slice(0, 40),
       notes: {
@@ -100,7 +105,7 @@ export class RazorpayService {
     if (
       !order ||
       !order.id ||
-      Number(order.amount) !== CAREER_ASSISTANCE_FEE_PAISE ||
+      Number(order.amount) !== expectedPaise ||
       order.currency !== CAREER_ASSISTANCE_CURRENCY
     ) {
       throw new ApiError(502, "Razorpay returned an invalid order configuration.");
@@ -164,6 +169,7 @@ export class RazorpayService {
   static async fetchAndValidatePayment(params: {
     paymentId: string;
     expectedOrderId: string;
+    expectedAmountPaise?: number;
   }): Promise<{
     verified: boolean;
     status: string;
@@ -183,15 +189,19 @@ export class RazorpayService {
     const currency = String(payment.currency || "").toUpperCase();
     const orderId = String(payment.order_id || "");
     const status = String(payment.status || "").toLowerCase();
+    const expectedPaise =
+      typeof params.expectedAmountPaise === "number" && params.expectedAmountPaise > 0
+        ? Math.round(params.expectedAmountPaise)
+        : CAREER_ASSISTANCE_FEE_PAISE;
 
     if (orderId !== params.expectedOrderId) {
       throw new ApiError(400, "Razorpay payment order mismatch detected.");
     }
 
-    if (amount !== CAREER_ASSISTANCE_FEE_PAISE || currency !== CAREER_ASSISTANCE_CURRENCY) {
+    if (amount !== expectedPaise || currency !== CAREER_ASSISTANCE_CURRENCY) {
       throw new ApiError(
         400,
-        `Payment amount or currency mismatch (expected ₹299 INR, received ${amount} ${currency}).`
+        `Payment amount or currency mismatch (expected ₹${Math.round(expectedPaise / 100)} INR, received ${amount} ${currency}).`
       );
     }
 
@@ -200,7 +210,7 @@ export class RazorpayService {
       try {
         const captured = await client.payments.capture(
           params.paymentId,
-          CAREER_ASSISTANCE_FEE_PAISE,
+          expectedPaise,
           CAREER_ASSISTANCE_CURRENCY
         );
         return {

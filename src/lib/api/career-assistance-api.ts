@@ -350,6 +350,8 @@ export const deleteCareerAssistanceRegistration = async ({
 };
 
 export const getCareerAssistanceAdminFormConfig = async (): Promise<{
+  feeInr?: number;
+  feePaise?: number;
   steps: CareerAssistanceFormStepConfig[];
   updatedAt?: string;
 }> => {
@@ -359,8 +361,20 @@ export const getCareerAssistanceAdminFormConfig = async (): Promise<{
 
 export const updateCareerAssistanceAdminFormConfig = async (
   steps: CareerAssistanceFormStepConfig[]
-): Promise<{ steps: CareerAssistanceFormStepConfig[]; updatedAt?: string }> => {
+): Promise<{
+  feeInr?: number;
+  feePaise?: number;
+  steps: CareerAssistanceFormStepConfig[];
+  updatedAt?: string;
+}> => {
   const { data } = await apiClient.put("/admin/career-assistance/form-config", { steps });
+  return data.data;
+};
+
+export const updateCareerAssistancePricing = async (
+  feeInr: number
+): Promise<{ feeInr: number; feePaise: number; updatedAt?: string }> => {
+  const { data } = await apiClient.patch("/admin/career-assistance/pricing", { feeInr });
   return data.data;
 };
 

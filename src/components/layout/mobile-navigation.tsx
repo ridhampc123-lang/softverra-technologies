@@ -3,9 +3,10 @@
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
-import { MenuIcon, MailIcon, MessageCircleIcon, SearchIcon, ArrowRightIcon } from "lucide-react"
+import { MenuIcon, MailIcon, PhoneIcon, MessageCircleIcon, SearchIcon, ArrowRightIcon } from "lucide-react"
 
 import { navigationConfig } from "@/config/navigation"
+import { siteConfig } from "@/config/site"
 import { useLenis } from "@/providers/smooth-scroll-provider"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -186,10 +187,19 @@ function MobileNavigation() {
                 <MailIcon className="size-4" aria-hidden="true" />
                 {navigationConfig.contact.email}
               </a>
-              <div className="flex items-center gap-2">
+              <a href={`tel:${navigationConfig.contact.phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-2 hover:text-foreground">
+                <PhoneIcon className="size-4" aria-hidden="true" />
+                {navigationConfig.contact.phone}
+              </a>
+              <a
+                href={`https://wa.me/${navigationConfig.contact.phone.replace(/[^\d]/g, "")}?text=${encodeURIComponent(siteConfig.whatsappMessage)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 hover:text-foreground"
+              >
                 <MessageCircleIcon className="size-4" aria-hidden="true" />
-                {navigationConfig.contact.address}
-              </div>
+                WhatsApp: {navigationConfig.contact.phone}
+              </a>
             </div>
           </div>
 

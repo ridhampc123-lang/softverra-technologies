@@ -13,7 +13,8 @@ export const siteConfig = {
   locale: "en_IN",
   language: "en",
   contactEmail: "contact@softverra.tech",
-  contactPhone: "+91 9213612847",
+  contactPhone: "+91 9512654319",
+  whatsappMessage: "Hello Softverra Technologies! I would like to inquire about your services.",
   address: "Ahmedabad, Gujarat, India",
   serviceArea: ["India", "Ahmedabad", "Gujarat", "Worldwide"],
   location: {

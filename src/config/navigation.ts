@@ -228,7 +228,7 @@ export const navigationConfig = {
   ] satisfies SocialLink[],
   contact: {
     email: "contact@softverra.tech",
-    phone: "+91 9213612847",
+    phone: "+91 9512654319",
     address: "Global delivery studio",
   },
   featuredService: {

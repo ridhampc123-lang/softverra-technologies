@@ -40,7 +40,12 @@ import {
   useInitiateRefundMutation,
   useUpdateUnpaidLeadStatusMutation,
 } from "@/hooks/use-career-assistance-queries";
-import { getCareerAssistanceErrorMessage } from "@/lib/api/career-assistance-api";
+import {
+  getCareerAssistanceAdminFormConfig,
+  getCareerAssistanceErrorMessage,
+  updateCareerAssistancePricing,
+} from "@/lib/api/career-assistance-api";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   LEAD_FOLLOW_UP_LABELS,
   PAYMENT_STATUS_LABELS,
@@ -165,6 +170,39 @@ export function CareerAssistanceHub() {
 
   const [paymentStatusTabFilter, setPaymentStatusTabFilter] = useState("all");
   const [duplicatesOnly, setDuplicatesOnly] = useState(false);
+
+  const queryClient = useQueryClient();
+  const formCfgQuery = useQuery({
+    queryKey: ["careerAssistance", "adminFormConfig"],
+    queryFn: getCareerAssistanceAdminFormConfig,
+  });
+  const liveFeeInr = formCfgQuery.data?.feeInr ?? 299;
+  const [feeInput, setFeeInput] = useState<string>("299");
+  const [savingFee, setSavingFee] = useState(false);
+
+  React.useEffect(() => {
+    if (typeof formCfgQuery.data?.feeInr === "number") {
+      setFeeInput(String(formCfgQuery.data.feeInr));
+    }
+  }, [formCfgQuery.data?.feeInr]);
+
+  const handleSaveFee = async () => {
+    const parsed = Number(feeInput);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      toast.error("Please enter a valid non-negative price in INR.");
+      return;
+    }
+    setSavingFee(true);
+    try {
+      const res = await updateCareerAssistancePricing(Math.round(parsed));
+      toast.success(`Career Assistance price updated to ₹${res.feeInr}`);
+      queryClient.invalidateQueries({ queryKey: ["careerAssistance"] });
+    } catch (err) {
+      toast.error(getCareerAssistanceErrorMessage(err, "Failed to update price."));
+    } finally {
+      setSavingFee(false);
+    }
+  };
 
   const isRegistrationTab = ![
     "dashboard",
@@ -314,14 +352,35 @@ export function CareerAssistanceHub() {
             <span>Career Assistance Management</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
-            ₹299 Career Assistance Program
+            ₹{liveFeeInr.toLocaleString("en-IN")} Career Assistance Program
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Track verified ₹299 registrations, Razorpay payments, mentor assignments, assessments, and guidance workflows.
+            Track verified ₹{liveFeeInr.toLocaleString("en-IN")} registrations, Razorpay payments, mentor assignments, assessments, and guidance workflows.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {canEditForm && (
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 shadow-xs">
+              <span className="text-[11px] font-bold text-slate-500">Price (₹):</span>
+              <input
+                type="number"
+                min={0}
+                value={feeInput}
+                onChange={(e) => setFeeInput(e.target.value)}
+                className="w-20 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1 text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-blue-500"
+                aria-label="Career Assistance Program Fee INR"
+              />
+              <button
+                type="button"
+                onClick={handleSaveFee}
+                disabled={savingFee}
+                className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold disabled:opacity-60"
+              >
+                {savingFee ? "Saving..." : "Save Price"}
+              </button>
+            </div>
+          )}
           {razorpayStatus && (
             <span
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border ${

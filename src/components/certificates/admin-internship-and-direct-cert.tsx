@@ -8,11 +8,15 @@ import {
   Download,
   ExternalLink,
   FileText,
+  IndianRupee,
   Link2,
   Loader2,
   Plus,
   Save,
+  Sliders,
   Trash2,
+  TrendingUp,
+  Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -110,6 +114,7 @@ export function AdminOfferLettersPanel({
   const [config, setConfig] = useState<InternshipOfferPublicConfig | null>(null);
   const [loading, setLoading] = useState(true);
   const [savingCfg, setSavingCfg] = useState(false);
+  const [activeTab, setActiveTab] = useState<"overview" | "offers" | "config" | "links">("overview");
   const [search, setSearch] = useState("");
   const [newCourse, setNewCourse] = useState("");
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -242,9 +247,172 @@ export function AdminOfferLettersPanel({
     );
   }
 
+  const paidOffers = offers.filter((o) => o.paymentStatus === "paid");
+  const pendingOffers = offers.filter((o) => o.paymentStatus === "pending");
+  const freeOffers = offers.filter((o) => o.paymentStatus === "free");
+  const completedOffers = offers.filter((o) => o.status === "completed");
+  const totalEarningsInr = paidOffers.reduce((sum, o) => sum + (Number(o.amountInr) || 0), 0);
+  const pendingRevenueInr = pendingOffers.reduce((sum, o) => sum + (Number(o.amountInr) || 0), 0);
+
   return (
     <div className="space-y-6">
+      {/* Navigation Tabs */}
+      <div className="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-1.5 shadow-sm">
+        {[
+          { id: "overview" as const, label: "Overview & Earnings", icon: TrendingUp },
+          { id: "offers" as const, label: `Offer Letters (${offers.length})`, icon: FileText },
+          { id: "config" as const, label: "Configuration & Pricing", icon: Sliders },
+          { id: "links" as const, label: "Shareable Links", icon: Link2 },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                isActive
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Overview & Earnings Tab */}
+      {activeTab === "overview" && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-2xl border border-emerald-200 dark:border-emerald-900/50 bg-white dark:bg-slate-900 p-5 shadow-sm">
+              <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                <span>Total Earnings (Paid)</span>
+                <IndianRupee className="w-4 h-4" />
+              </div>
+              <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-2">
+                ₹{totalEarningsInr.toLocaleString("en-IN")}
+              </div>
+              <div className="text-[11px] text-slate-500 mt-1">
+                From {paidOffers.length} paid offer{paidOffers.length === 1 ? "" : "s"}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-amber-200 dark:border-amber-900/50 bg-white dark:bg-slate-900 p-5 shadow-sm">
+              <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                <span>Pending Collections</span>
+                <IndianRupee className="w-4 h-4" />
+              </div>
+              <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-2">
+                ₹{pendingRevenueInr.toLocaleString("en-IN")}
+              </div>
+              <div className="text-[11px] text-slate-500 mt-1">
+                {pendingOffers.length} offer{pendingOffers.length === 1 ? "" : "s"} awaiting payment
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-blue-200 dark:border-blue-900/50 bg-white dark:bg-slate-900 p-5 shadow-sm">
+              <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                <span>Total Offer Letters</span>
+                <Users className="w-4 h-4" />
+              </div>
+              <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-2">
+                {offers.length}
+              </div>
+              <div className="text-[11px] text-slate-500 mt-1">
+                {paidOffers.length} paid · {pendingOffers.length} pending · {freeOffers.length} free
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+              <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                <span>Completed Internships</span>
+                <CheckCircle2 className="w-4 h-4 text-blue-600" />
+              </div>
+              <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-2">
+                {completedOffers.length}
+              </div>
+              <div className="text-[11px] text-slate-500 mt-1">
+                Eligible for completion certificate
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                  Recent Offer Letters &amp; Payment Status
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Latest 5 enrollments. Switch to the Offer Letters tab for full management.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setActiveTab("config")}
+                >
+                  Manage Courses &amp; Pricing
+                </Button>
+                <Button
+                  size="sm"
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                  onClick={() => {
+                    setActiveTab("offers");
+                    setShowCreateForm(true);
+                  }}
+                >
+                  <Plus className="w-3.5 h-3.5 mr-1" />
+                  Create Offer Letter
+                </Button>
+              </div>
+            </div>
+
+            {offers.length === 0 ? (
+              <div className="text-center py-6 text-xs text-slate-500">
+                No offer letters issued yet.
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {offers.slice(0, 5).map((o) => (
+                  <div key={o._id} className="py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div>
+                      <div className="font-bold text-slate-900 dark:text-white">
+                        {o.studentName} <span className="text-blue-600 font-mono">({o.offerNumber})</span>
+                      </div>
+                      <div className="text-slate-500">
+                        {o.courseName} · {o.durationLabel}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-slate-900 dark:text-white">
+                        {o.amountInr > 0 ? `₹${o.amountInr.toLocaleString("en-IN")}` : "Free"}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                          o.paymentStatus === "paid" || o.paymentStatus === "free"
+                            ? "bg-emerald-100 text-emerald-700"
+                            : "bg-amber-100 text-amber-700"
+                        }`}
+                      >
+                        {o.paymentStatus}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Offer Applications Table */}
+      {activeTab === "offers" && (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -584,9 +752,10 @@ export function AdminOfferLettersPanel({
           </div>
         )}
       </div>
+      )}
 
       {/* Admin Configuration: Courses, Durations & Pricing, Time Slots */}
-      {config && (
+      {activeTab === "config" && config && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -862,6 +1031,9 @@ export function AdminOfferLettersPanel({
           </label>
         </div>
       )}
+
+      {/* Shareable Links Tab */}
+      {activeTab === "links" && <ShareableLinksPanel />}
     </div>
   );
 }

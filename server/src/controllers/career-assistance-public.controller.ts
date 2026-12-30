@@ -11,7 +11,10 @@ import { CareerAssistanceRegistration } from "../models/career-assistance-regist
 import { CareerAssistancePayment } from "../models/career-assistance-payment.model.js";
 import { CareerAssistanceActivity } from "../models/career-assistance-activity.model.js";
 import { CareerAssistanceGuidance } from "../models/career-assistance-guidance.model.js";
-import { getActiveCareerAssistanceFormConfig } from "../models/career-assistance-form-config.model.js";
+import {
+  getActiveCareerAssistanceFormConfig,
+  getCareerAssistanceFeeConfig,
+} from "../models/career-assistance-form-config.model.js";
 import { User } from "../models/user.model.js";
 import { Notification as NotificationModel } from "../models/notification.model.js";
 import { AuditLog } from "../models/audit-log.model.js";
@@ -162,7 +165,10 @@ function buildPublicRegistrationSummary(reg: any) {
  */
 export const getCareerAssistancePublicConfig = asyncHandler(async (_req: Request, res: Response) => {
   const rzConfig = RazorpayService.getPublicConfig();
-  const formDoc = await getActiveCareerAssistanceFormConfig();
+  const [formDoc, feeConfig] = await Promise.all([
+    getActiveCareerAssistanceFormConfig(),
+    getCareerAssistanceFeeConfig(),
+  ]);
   const activeSteps = (formDoc.steps || [])
     .filter((s) => s.enabled !== false)
     .sort((a, b) => a.order - b.order)
@@ -181,8 +187,8 @@ export const getCareerAssistancePublicConfig = asyncHandler(async (_req: Request
       200,
       {
         programName: CAREER_ASSISTANCE_PROGRAM_NAME,
-        feeInr: CAREER_ASSISTANCE_FEE_INR,
-        feePaise: CAREER_ASSISTANCE_FEE_PAISE,
+        feeInr: feeConfig.feeInr,
+        feePaise: feeConfig.feePaise,
         currency: CAREER_ASSISTANCE_CURRENCY,
         razorpayConfigured: rzConfig.configured,
         razorpayMode: rzConfig.mode,
@@ -516,6 +522,8 @@ export const createCareerAssistanceOrder = asyncHandler(async (req: Request, res
     );
   }
 
+  const { feeInr: activeFeeInr, feePaise: activeFeePaise } = await getCareerAssistanceFeeConfig();
+
   // Reuse an active unfailed ORDER_CREATED order if still valid to prevent orphan order spam
   if (
     registration.razorpayOrderId &&
@@ -527,14 +535,14 @@ export const createCareerAssistanceOrder = asyncHandler(async (req: Request, res
       paymentStatus: { $in: ["ORDER_CREATED", "PAYMENT_PENDING"] },
     }).lean();
 
-    if (existingOrderPayment) {
+    if (existingOrderPayment && existingOrderPayment.amount === activeFeePaise) {
       return res.status(200).json(
         new ApiResponse(
           200,
           {
             orderId: registration.razorpayOrderId,
-            amount: CAREER_ASSISTANCE_FEE_PAISE,
-            amountInr: CAREER_ASSISTANCE_FEE_INR,
+            amount: existingOrderPayment.amount,
+            amountInr: existingOrderPayment.amountInr,
             currency: CAREER_ASSISTANCE_CURRENCY,
             keyId: rzConfig.keyId,
             registrationId: registration._id.toString(),
@@ -557,6 +565,7 @@ export const createCareerAssistanceOrder = asyncHandler(async (req: Request, res
     registrationId: registration._id.toString(),
     candidateEmail: registration.email,
     candidateName: registration.fullName,
+    amountPaise: activeFeePaise,
   });
 
   await withOptionalTransaction(async (session) => {
@@ -567,8 +576,8 @@ export const createCareerAssistanceOrder = asyncHandler(async (req: Request, res
           registrationId: registration._id,
           registrationReference: registration.registrationReference,
           razorpayOrderId: order.id,
-          amount: CAREER_ASSISTANCE_FEE_PAISE,
-          amountInr: CAREER_ASSISTANCE_FEE_INR,
+          amount: activeFeePaise,
+          amountInr: activeFeeInr,
           currency: CAREER_ASSISTANCE_CURRENCY,
           paymentStatus: "ORDER_CREATED",
           signatureVerified: false,
@@ -592,8 +601,8 @@ export const createCareerAssistanceOrder = asyncHandler(async (req: Request, res
             role: "CANDIDATE",
             source: "system",
           },
-          notes: `Created Razorpay order ${order.id} for ₹${CAREER_ASSISTANCE_FEE_INR} (${CAREER_ASSISTANCE_CURRENCY}).`,
-          metadata: { orderId: order.id, amount: CAREER_ASSISTANCE_FEE_PAISE },
+          notes: `Created Razorpay order ${order.id} for ₹${activeFeeInr} (${CAREER_ASSISTANCE_CURRENCY}).`,
+          metadata: { orderId: order.id, amount: activeFeePaise },
           timestamp: new Date(),
         },
       ],
@@ -606,8 +615,8 @@ export const createCareerAssistanceOrder = asyncHandler(async (req: Request, res
       200,
       {
         orderId: order.id,
-        amount: CAREER_ASSISTANCE_FEE_PAISE,
-        amountInr: CAREER_ASSISTANCE_FEE_INR,
+        amount: activeFeePaise,
+        amountInr: activeFeeInr,
         currency: CAREER_ASSISTANCE_CURRENCY,
         keyId: rzConfig.keyId,
         registrationId: registration._id.toString(),
@@ -708,9 +717,19 @@ export const verifyCareerAssistancePayment = asyncHandler(async (req: Request, r
   }
 
   // 2. Authoritative Razorpay API fetch to verify amount, currency, order association, and captured state
+  const existingOrderRecord = await CareerAssistancePayment.findOne({
+    registrationId: registration._id,
+    razorpayOrderId: razorpay_order_id,
+  })
+    .select("amount amountInr")
+    .lean();
+  const { feePaise: configuredFeePaise } = await getCareerAssistanceFeeConfig();
+  const expectedAmountPaise = existingOrderRecord?.amount || configuredFeePaise;
+
   const rzPayment = await RazorpayService.fetchAndValidatePayment({
     paymentId: razorpay_payment_id,
     expectedOrderId: razorpay_order_id,
+    expectedAmountPaise,
   });
 
   if (!rzPayment.verified) {
@@ -1090,8 +1109,16 @@ export const handleRazorpayWebhook = asyncHandler(async (req: Request, res: Resp
   if (eventName === "payment.captured" || eventName === "order.paid") {
     const amount = Number(paymentEntity?.amount || orderEntity?.amount_paid || 0);
     const currency = String(paymentEntity?.currency || orderEntity?.currency || "").toUpperCase();
+    const existingWebhookOrder = await CareerAssistancePayment.findOne({
+      registrationId: registration._id,
+      razorpayOrderId,
+    })
+      .select("amount")
+      .lean();
+    const { feePaise: configuredWebhookPaise } = await getCareerAssistanceFeeConfig();
+    const expectedWebhookPaise = existingWebhookOrder?.amount || configuredWebhookPaise;
 
-    if (amount !== CAREER_ASSISTANCE_FEE_PAISE || currency !== CAREER_ASSISTANCE_CURRENCY) {
+    if (amount !== expectedWebhookPaise || currency !== CAREER_ASSISTANCE_CURRENCY) {
       await AuditLog.create({
         action: "RAZORPAY_WEBHOOK_AMOUNT_MISMATCH",
         ipAddress: req.ip || "127.0.0.1",

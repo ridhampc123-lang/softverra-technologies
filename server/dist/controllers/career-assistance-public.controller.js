@@ -128,7 +128,10 @@ function buildPublicRegistrationSummary(reg) {
  */
 exports.getCareerAssistancePublicConfig = (0, async_handler_js_1.asyncHandler)(async (_req, res) => {
     const rzConfig = razorpay_service_js_1.RazorpayService.getPublicConfig();
-    const formDoc = await (0, career_assistance_form_config_model_js_1.getActiveCareerAssistanceFormConfig)();
+    const [formDoc, feeConfig] = await Promise.all([
+        (0, career_assistance_form_config_model_js_1.getActiveCareerAssistanceFormConfig)(),
+        (0, career_assistance_form_config_model_js_1.getCareerAssistanceFeeConfig)(),
+    ]);
     const activeSteps = (formDoc.steps || [])
         .filter((s) => s.enabled !== false)
         .sort((a, b) => a.order - b.order)
@@ -143,8 +146,8 @@ exports.getCareerAssistancePublicConfig = (0, async_handler_js_1.asyncHandler)(a
     }));
     res.status(200).json(new api_response_js_1.ApiResponse(200, {
         programName: career_assistance_constants_js_1.CAREER_ASSISTANCE_PROGRAM_NAME,
-        feeInr: career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_INR,
-        feePaise: career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_PAISE,
+        feeInr: feeConfig.feeInr,
+        feePaise: feeConfig.feePaise,
         currency: career_assistance_constants_js_1.CAREER_ASSISTANCE_CURRENCY,
         razorpayConfigured: rzConfig.configured,
         razorpayMode: rzConfig.mode,
@@ -407,6 +410,7 @@ exports.createCareerAssistanceOrder = (0, async_handler_js_1.asyncHandler)(async
     if (!rzConfig.configured || !rzConfig.keyId) {
         throw new api_error_js_1.ApiError(503, "Online payment is temporarily unavailable because Razorpay credentials are not configured on the server.");
     }
+    const { feeInr: activeFeeInr, feePaise: activeFeePaise } = await (0, career_assistance_form_config_model_js_1.getCareerAssistanceFeeConfig)();
     // Reuse an active unfailed ORDER_CREATED order if still valid to prevent orphan order spam
     if (registration.razorpayOrderId &&
         (registration.paymentStatus === "ORDER_CREATED" || registration.paymentStatus === "PAYMENT_PENDING")) {
@@ -415,11 +419,11 @@ exports.createCareerAssistanceOrder = (0, async_handler_js_1.asyncHandler)(async
             razorpayOrderId: registration.razorpayOrderId,
             paymentStatus: { $in: ["ORDER_CREATED", "PAYMENT_PENDING"] },
         }).lean();
-        if (existingOrderPayment) {
+        if (existingOrderPayment && existingOrderPayment.amount === activeFeePaise) {
             return res.status(200).json(new api_response_js_1.ApiResponse(200, {
                 orderId: registration.razorpayOrderId,
-                amount: career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_PAISE,
-                amountInr: career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_INR,
+                amount: existingOrderPayment.amount,
+                amountInr: existingOrderPayment.amountInr,
                 currency: career_assistance_constants_js_1.CAREER_ASSISTANCE_CURRENCY,
                 keyId: rzConfig.keyId,
                 registrationId: registration._id.toString(),
@@ -438,6 +442,7 @@ exports.createCareerAssistanceOrder = (0, async_handler_js_1.asyncHandler)(async
         registrationId: registration._id.toString(),
         candidateEmail: registration.email,
         candidateName: registration.fullName,
+        amountPaise: activeFeePaise,
     });
     await (0, permission_service_js_1.withOptionalTransaction)(async (session) => {
         const opts = session ? { session } : {};
@@ -446,8 +451,8 @@ exports.createCareerAssistanceOrder = (0, async_handler_js_1.asyncHandler)(async
                 registrationId: registration._id,
                 registrationReference: registration.registrationReference,
                 razorpayOrderId: order.id,
-                amount: career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_PAISE,
-                amountInr: career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_INR,
+                amount: activeFeePaise,
+                amountInr: activeFeeInr,
                 currency: career_assistance_constants_js_1.CAREER_ASSISTANCE_CURRENCY,
                 paymentStatus: "ORDER_CREATED",
                 signatureVerified: false,
@@ -466,16 +471,16 @@ exports.createCareerAssistanceOrder = (0, async_handler_js_1.asyncHandler)(async
                     role: "CANDIDATE",
                     source: "system",
                 },
-                notes: `Created Razorpay order ${order.id} for ₹${career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_INR} (${career_assistance_constants_js_1.CAREER_ASSISTANCE_CURRENCY}).`,
-                metadata: { orderId: order.id, amount: career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_PAISE },
+                notes: `Created Razorpay order ${order.id} for ₹${activeFeeInr} (${career_assistance_constants_js_1.CAREER_ASSISTANCE_CURRENCY}).`,
+                metadata: { orderId: order.id, amount: activeFeePaise },
                 timestamp: new Date(),
             },
         ], opts);
     });
     res.status(200).json(new api_response_js_1.ApiResponse(200, {
         orderId: order.id,
-        amount: career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_PAISE,
-        amountInr: career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_INR,
+        amount: activeFeePaise,
+        amountInr: activeFeeInr,
         currency: career_assistance_constants_js_1.CAREER_ASSISTANCE_CURRENCY,
         keyId: rzConfig.keyId,
         registrationId: registration._id.toString(),
@@ -546,9 +551,18 @@ exports.verifyCareerAssistancePayment = (0, async_handler_js_1.asyncHandler)(asy
         throw new api_error_js_1.ApiError(400, "Payment signature verification failed. Payment not confirmed.");
     }
     // 2. Authoritative Razorpay API fetch to verify amount, currency, order association, and captured state
+    const existingOrderRecord = await career_assistance_payment_model_js_1.CareerAssistancePayment.findOne({
+        registrationId: registration._id,
+        razorpayOrderId: razorpay_order_id,
+    })
+        .select("amount amountInr")
+        .lean();
+    const { feePaise: configuredFeePaise } = await (0, career_assistance_form_config_model_js_1.getCareerAssistanceFeeConfig)();
+    const expectedAmountPaise = existingOrderRecord?.amount || configuredFeePaise;
     const rzPayment = await razorpay_service_js_1.RazorpayService.fetchAndValidatePayment({
         paymentId: razorpay_payment_id,
         expectedOrderId: razorpay_order_id,
+        expectedAmountPaise,
     });
     if (!rzPayment.verified) {
         // Payment is authorized or pending capture — do NOT mark verified yet
@@ -813,7 +827,15 @@ exports.handleRazorpayWebhook = (0, async_handler_js_1.asyncHandler)(async (req,
     if (eventName === "payment.captured" || eventName === "order.paid") {
         const amount = Number(paymentEntity?.amount || orderEntity?.amount_paid || 0);
         const currency = String(paymentEntity?.currency || orderEntity?.currency || "").toUpperCase();
-        if (amount !== career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_PAISE || currency !== career_assistance_constants_js_1.CAREER_ASSISTANCE_CURRENCY) {
+        const existingWebhookOrder = await career_assistance_payment_model_js_1.CareerAssistancePayment.findOne({
+            registrationId: registration._id,
+            razorpayOrderId,
+        })
+            .select("amount")
+            .lean();
+        const { feePaise: configuredWebhookPaise } = await (0, career_assistance_form_config_model_js_1.getCareerAssistanceFeeConfig)();
+        const expectedWebhookPaise = existingWebhookOrder?.amount || configuredWebhookPaise;
+        if (amount !== expectedWebhookPaise || currency !== career_assistance_constants_js_1.CAREER_ASSISTANCE_CURRENCY) {
             await audit_log_model_js_1.AuditLog.create({
                 action: "RAZORPAY_WEBHOOK_AMOUNT_MISMATCH",
                 ipAddress: req.ip || "127.0.0.1",

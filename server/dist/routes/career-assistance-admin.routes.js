@@ -19,6 +19,7 @@ router.post("/registrations/:id/sessions", (0, auth_middleware_js_1.requirePermi
 router.get("/payments", (0, auth_middleware_js_1.requirePermission)("career_assistance.payment.view"), career_assistance_admin_controller_js_1.listCareerAssistancePayments);
 router.post("/payments/:paymentId/refund", (0, auth_middleware_js_1.requirePermission)("career_assistance.payment.view"), career_assistance_admin_controller_js_1.initiateCareerAssistanceRefund);
 router.get("/reports", (0, auth_middleware_js_1.requirePermission)("career_assistance.view", "career_assistance.export"), career_assistance_admin_controller_js_1.getCareerAssistanceReports);
+router.patch("/pricing", (0, auth_middleware_js_1.requirePermission)("career_assistance.edit", "career_assistance.create"), career_assistance_admin_controller_js_1.updateCareerAssistancePricing);
 router.delete("/registrations/:id", (0, auth_middleware_js_1.requirePermission)("career_assistance.delete"), career_assistance_admin_controller_js_1.deleteCareerAssistanceRegistration);
 router.get("/form-config", (0, auth_middleware_js_1.requirePermission)("career_assistance.view"), career_assistance_admin_controller_js_1.getCareerAssistanceAdminFormConfig);
 router.put("/form-config", (0, auth_middleware_js_1.requirePermission)("career_assistance.edit", "career_assistance.create"), career_assistance_admin_controller_js_1.updateCareerAssistanceAdminFormConfig);

@@ -55,8 +55,11 @@ class RazorpayService {
      */
     static async createCareerAssistanceOrder(params) {
         const client = this.getClient();
+        const expectedPaise = typeof params.amountPaise === "number" && params.amountPaise > 0
+            ? Math.round(params.amountPaise)
+            : career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_PAISE;
         const order = await client.orders.create({
-            amount: career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_PAISE,
+            amount: expectedPaise,
             currency: career_assistance_constants_js_1.CAREER_ASSISTANCE_CURRENCY,
             receipt: params.registrationReference.slice(0, 40),
             notes: {
@@ -69,7 +72,7 @@ class RazorpayService {
         });
         if (!order ||
             !order.id ||
-            Number(order.amount) !== career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_PAISE ||
+            Number(order.amount) !== expectedPaise ||
             order.currency !== career_assistance_constants_js_1.CAREER_ASSISTANCE_CURRENCY) {
             throw new api_error_js_1.ApiError(502, "Razorpay returned an invalid order configuration.");
         }
@@ -127,16 +130,19 @@ class RazorpayService {
         const currency = String(payment.currency || "").toUpperCase();
         const orderId = String(payment.order_id || "");
         const status = String(payment.status || "").toLowerCase();
+        const expectedPaise = typeof params.expectedAmountPaise === "number" && params.expectedAmountPaise > 0
+            ? Math.round(params.expectedAmountPaise)
+            : career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_PAISE;
         if (orderId !== params.expectedOrderId) {
             throw new api_error_js_1.ApiError(400, "Razorpay payment order mismatch detected.");
         }
-        if (amount !== career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_PAISE || currency !== career_assistance_constants_js_1.CAREER_ASSISTANCE_CURRENCY) {
-            throw new api_error_js_1.ApiError(400, `Payment amount or currency mismatch (expected ₹299 INR, received ${amount} ${currency}).`);
+        if (amount !== expectedPaise || currency !== career_assistance_constants_js_1.CAREER_ASSISTANCE_CURRENCY) {
+            throw new api_error_js_1.ApiError(400, `Payment amount or currency mismatch (expected ₹${Math.round(expectedPaise / 100)} INR, received ${amount} ${currency}).`);
         }
         // If authorized (rare auto-capture race), attempt capture or mark pending
         if (status === "authorized") {
             try {
-                const captured = await client.payments.capture(params.paymentId, career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_PAISE, career_assistance_constants_js_1.CAREER_ASSISTANCE_CURRENCY);
+                const captured = await client.payments.capture(params.paymentId, expectedPaise, career_assistance_constants_js_1.CAREER_ASSISTANCE_CURRENCY);
                 return {
                     verified: String(captured.status).toLowerCase() === "captured",
                     status: String(captured.status).toLowerCase(),

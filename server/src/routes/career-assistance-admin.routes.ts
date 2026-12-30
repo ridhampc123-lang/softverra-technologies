@@ -17,6 +17,7 @@ import {
   resetCareerAssistanceAdminFormConfig,
   updateCareerAssistanceAdminFormConfig,
   updateCareerAssistanceGuidance,
+  updateCareerAssistancePricing,
   updateCareerAssistanceWorkflowStatus,
   updateUnpaidLeadFollowUpStatus,
 } from "../controllers/career-assistance-admin.controller.js";
@@ -112,6 +113,12 @@ router.get(
   "/reports",
   requirePermission("career_assistance.view", "career_assistance.export"),
   getCareerAssistanceReports
+);
+
+router.patch(
+  "/pricing",
+  requirePermission("career_assistance.edit", "career_assistance.create"),
+  updateCareerAssistancePricing
 );
 
 router.delete(

@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { FileText } from "lucide-react";
 import {
   AdminOfferLettersPanel,
-  ShareableLinksPanel,
 } from "@/components/certificates/admin-internship-and-direct-cert";
 
 export default function AdminOfferLettersPage() {
@@ -19,11 +18,9 @@ export default function AdminOfferLettersPage() {
           Internship Offer Letters &amp; Enrollment Management
         </h1>
         <p className="text-xs text-slate-500 mt-1">
-          Share the direct registration link, manage joined interns, configure courses/durations/slots, and issue completion certificates.
+          Track offer letter earnings, manage joined interns, configure courses/durations/slots, and share direct registration links.
         </p>
       </div>
-
-      <ShareableLinksPanel />
 
       <AdminOfferLettersPanel
         onIssueCertificateFromOffer={(offer) => {

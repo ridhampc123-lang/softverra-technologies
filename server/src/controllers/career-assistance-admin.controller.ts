@@ -14,6 +14,7 @@ import { CareerAssistanceGuidance } from "../models/career-assistance-guidance.m
 import {
   CareerAssistanceFormConfig,
   getActiveCareerAssistanceFormConfig,
+  getCareerAssistanceFeeConfig,
 } from "../models/career-assistance-form-config.model.js";
 import { DEFAULT_CAREER_ASSISTANCE_STEPS } from "../constants/career-assistance-form-defaults.js";
 import { Employee } from "../models/employee.model.js";
@@ -1294,6 +1295,8 @@ export const getCareerAssistanceReports = asyncHandler(async (req: Authenticated
     ]),
   ]);
 
+  const { feeInr } = await getCareerAssistanceFeeConfig();
+
   res.status(200).json(
     new ApiResponse(
       200,
@@ -1304,7 +1307,7 @@ export const getCareerAssistanceReports = asyncHandler(async (req: Authenticated
         topChallenges,
         dailyTrend,
         workflowOrder: GUIDANCE_WORKFLOW_STATUSES,
-        feeInr: CAREER_ASSISTANCE_FEE_INR,
+        feeInr,
       },
       "Career Assistance reports generated."
     )
@@ -1391,10 +1394,13 @@ export const deleteCareerAssistanceRegistration = asyncHandler(
 export const getCareerAssistanceAdminFormConfig = asyncHandler(
   async (_req: AuthenticatedRequest, res: Response) => {
     const config = await getActiveCareerAssistanceFormConfig();
+    const { feeInr, feePaise } = await getCareerAssistanceFeeConfig();
     res.status(200).json(
       new ApiResponse(
         200,
         {
+          feeInr,
+          feePaise,
           steps: config.steps,
           updatedAt: config.updatedAt,
         },
@@ -1437,14 +1443,22 @@ export const updateCareerAssistanceAdminFormConfig = asyncHandler(
       }
     }
 
+    const feeInrInput = req.body?.feeInr;
+    const setPayload: Record<string, any> = {
+      steps: normalizedSteps,
+      updatedBy: req.user?.userId ? new mongoose.Types.ObjectId(req.user.userId) : null,
+    };
+    if (feeInrInput !== undefined) {
+      const parsedFee = Number(feeInrInput);
+      if (!Number.isFinite(parsedFee) || parsedFee < 0) {
+        throw new ApiError(400, "Program fee (INR) must be a valid non-negative number.");
+      }
+      setPayload.feeInr = Math.round(parsedFee);
+    }
+
     const updated = await CareerAssistanceFormConfig.findOneAndUpdate(
       { configKey: "default" },
-      {
-        $set: {
-          steps: normalizedSteps,
-          updatedBy: req.user?.userId ? new mongoose.Types.ObjectId(req.user.userId) : null,
-        },
-      },
+      { $set: setPayload },
       { upsert: true, new: true }
     );
 
@@ -1453,14 +1467,63 @@ export const updateCareerAssistanceAdminFormConfig = asyncHandler(
       action: "CAREER_ASSISTANCE_FORM_CONFIG_UPDATED",
       ipAddress: req.ip || "127.0.0.1",
       userAgent: req.get("user-agent") || "Unknown",
-      details: { stepCount: normalizedSteps.length },
+      details: { stepCount: normalizedSteps.length, feeInr: updated.feeInr },
     });
 
     res.status(200).json(
       new ApiResponse(
         200,
-        { steps: updated.steps, updatedAt: updated.updatedAt },
+        {
+          feeInr: updated.feeInr ?? CAREER_ASSISTANCE_FEE_INR,
+          feePaise: (updated.feeInr ?? CAREER_ASSISTANCE_FEE_INR) * 100,
+          steps: updated.steps,
+          updatedAt: updated.updatedAt,
+        },
         "Career Assistance form steps & options saved."
+      )
+    );
+  }
+);
+
+/**
+ * PATCH /api/v1/admin/career-assistance/pricing
+ * Allows Admin to update the Career Assistance Program fee (INR) anytime.
+ */
+export const updateCareerAssistancePricing = asyncHandler(
+  async (req: AuthenticatedRequest, res: Response) => {
+    const parsedFee = Number(req.body?.feeInr);
+    if (!Number.isFinite(parsedFee) || parsedFee < 0) {
+      throw new ApiError(400, "Program fee (INR) must be a valid non-negative number.");
+    }
+    const feeInr = Math.round(parsedFee);
+
+    await getActiveCareerAssistanceFormConfig();
+    const updated = await CareerAssistanceFormConfig.findOneAndUpdate(
+      { configKey: "default" },
+      {
+        $set: {
+          feeInr,
+          updatedBy: req.user?.userId ? new mongoose.Types.ObjectId(req.user.userId) : null,
+        },
+      },
+      { new: true }
+    );
+
+    await AuditLog.create({
+      userId: req.user?.userId,
+      action: "CAREER_ASSISTANCE_PRICING_UPDATED",
+      ipAddress: req.ip || "127.0.0.1",
+      userAgent: req.get("user-agent") || "Unknown",
+      details: { feeInr },
+    });
+
+    emitUpdate();
+
+    res.status(200).json(
+      new ApiResponse(
+        200,
+        { feeInr, feePaise: feeInr * 100, updatedAt: updated?.updatedAt },
+        `Career Assistance fee updated to ₹${feeInr}.`
       )
     );
   }

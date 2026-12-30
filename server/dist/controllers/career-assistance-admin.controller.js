@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.resetCareerAssistanceAdminFormConfig = exports.updateCareerAssistanceAdminFormConfig = exports.getCareerAssistanceAdminFormConfig = exports.deleteCareerAssistanceRegistration = exports.getCareerAssistanceReports = exports.initiateCareerAssistanceRefund = exports.listCareerAssistancePayments = exports.addCareerAssistanceSession = exports.addCareerAssistanceResource = exports.updateCareerAssistanceGuidance = exports.contactCareerAssistanceCandidate = exports.addCareerAssistanceInternalNote = exports.updateUnpaidLeadFollowUpStatus = exports.updateCareerAssistanceWorkflowStatus = exports.assignCareerAssistanceEmployee = exports.downloadCareerAssistanceResume = exports.getCareerAssistanceCandidateProfile = exports.listCareerAssistanceRegistrations = exports.getCareerAssistanceDashboard = void 0;
+exports.resetCareerAssistanceAdminFormConfig = exports.updateCareerAssistancePricing = exports.updateCareerAssistanceAdminFormConfig = exports.getCareerAssistanceAdminFormConfig = exports.deleteCareerAssistanceRegistration = exports.getCareerAssistanceReports = exports.initiateCareerAssistanceRefund = exports.listCareerAssistancePayments = exports.addCareerAssistanceSession = exports.addCareerAssistanceResource = exports.updateCareerAssistanceGuidance = exports.contactCareerAssistanceCandidate = exports.addCareerAssistanceInternalNote = exports.updateUnpaidLeadFollowUpStatus = exports.updateCareerAssistanceWorkflowStatus = exports.assignCareerAssistanceEmployee = exports.downloadCareerAssistanceResume = exports.getCareerAssistanceCandidateProfile = exports.listCareerAssistanceRegistrations = exports.getCareerAssistanceDashboard = void 0;
 const mongoose_1 = __importDefault(require("mongoose"));
 const fs_1 = __importDefault(require("fs"));
 const career_assistance_constants_js_1 = require("../constants/career-assistance.constants.js");
@@ -1003,6 +1003,7 @@ exports.getCareerAssistanceReports = (0, async_handler_js_1.asyncHandler)(async 
             { $sort: { _id: 1 } },
         ]),
     ]);
+    const { feeInr } = await (0, career_assistance_form_config_model_js_1.getCareerAssistanceFeeConfig)();
     res.status(200).json(new api_response_js_1.ApiResponse(200, {
         byWorkflowStatus,
         byCareerStatus,
@@ -1010,7 +1011,7 @@ exports.getCareerAssistanceReports = (0, async_handler_js_1.asyncHandler)(async 
         topChallenges,
         dailyTrend,
         workflowOrder: career_assistance_constants_js_1.GUIDANCE_WORKFLOW_STATUSES,
-        feeInr: career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_INR,
+        feeInr,
     }, "Career Assistance reports generated."));
 });
 /**
@@ -1075,7 +1076,10 @@ exports.deleteCareerAssistanceRegistration = (0, async_handler_js_1.asyncHandler
  */
 exports.getCareerAssistanceAdminFormConfig = (0, async_handler_js_1.asyncHandler)(async (_req, res) => {
     const config = await (0, career_assistance_form_config_model_js_1.getActiveCareerAssistanceFormConfig)();
+    const { feeInr, feePaise } = await (0, career_assistance_form_config_model_js_1.getCareerAssistanceFeeConfig)();
     res.status(200).json(new api_response_js_1.ApiResponse(200, {
+        feeInr,
+        feePaise,
         steps: config.steps,
         updatedAt: config.updatedAt,
     }, "Career Assistance form configuration retrieved."));
@@ -1106,20 +1110,59 @@ exports.updateCareerAssistanceAdminFormConfig = (0, async_handler_js_1.asyncHand
             throw new api_error_js_1.ApiError(400, `Core field "${coreKey}" must remain enabled in an active step so registrations and payments work properly.`);
         }
     }
-    const updated = await career_assistance_form_config_model_js_1.CareerAssistanceFormConfig.findOneAndUpdate({ configKey: "default" }, {
-        $set: {
-            steps: normalizedSteps,
-            updatedBy: req.user?.userId ? new mongoose_1.default.Types.ObjectId(req.user.userId) : null,
-        },
-    }, { upsert: true, new: true });
+    const feeInrInput = req.body?.feeInr;
+    const setPayload = {
+        steps: normalizedSteps,
+        updatedBy: req.user?.userId ? new mongoose_1.default.Types.ObjectId(req.user.userId) : null,
+    };
+    if (feeInrInput !== undefined) {
+        const parsedFee = Number(feeInrInput);
+        if (!Number.isFinite(parsedFee) || parsedFee < 0) {
+            throw new api_error_js_1.ApiError(400, "Program fee (INR) must be a valid non-negative number.");
+        }
+        setPayload.feeInr = Math.round(parsedFee);
+    }
+    const updated = await career_assistance_form_config_model_js_1.CareerAssistanceFormConfig.findOneAndUpdate({ configKey: "default" }, { $set: setPayload }, { upsert: true, new: true });
     await audit_log_model_js_1.AuditLog.create({
         userId: req.user?.userId,
         action: "CAREER_ASSISTANCE_FORM_CONFIG_UPDATED",
         ipAddress: req.ip || "127.0.0.1",
         userAgent: req.get("user-agent") || "Unknown",
-        details: { stepCount: normalizedSteps.length },
+        details: { stepCount: normalizedSteps.length, feeInr: updated.feeInr },
     });
-    res.status(200).json(new api_response_js_1.ApiResponse(200, { steps: updated.steps, updatedAt: updated.updatedAt }, "Career Assistance form steps & options saved."));
+    res.status(200).json(new api_response_js_1.ApiResponse(200, {
+        feeInr: updated.feeInr ?? career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_INR,
+        feePaise: (updated.feeInr ?? career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_INR) * 100,
+        steps: updated.steps,
+        updatedAt: updated.updatedAt,
+    }, "Career Assistance form steps & options saved."));
+});
+/**
+ * PATCH /api/v1/admin/career-assistance/pricing
+ * Allows Admin to update the Career Assistance Program fee (INR) anytime.
+ */
+exports.updateCareerAssistancePricing = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
+    const parsedFee = Number(req.body?.feeInr);
+    if (!Number.isFinite(parsedFee) || parsedFee < 0) {
+        throw new api_error_js_1.ApiError(400, "Program fee (INR) must be a valid non-negative number.");
+    }
+    const feeInr = Math.round(parsedFee);
+    await (0, career_assistance_form_config_model_js_1.getActiveCareerAssistanceFormConfig)();
+    const updated = await career_assistance_form_config_model_js_1.CareerAssistanceFormConfig.findOneAndUpdate({ configKey: "default" }, {
+        $set: {
+            feeInr,
+            updatedBy: req.user?.userId ? new mongoose_1.default.Types.ObjectId(req.user.userId) : null,
+        },
+    }, { new: true });
+    await audit_log_model_js_1.AuditLog.create({
+        userId: req.user?.userId,
+        action: "CAREER_ASSISTANCE_PRICING_UPDATED",
+        ipAddress: req.ip || "127.0.0.1",
+        userAgent: req.get("user-agent") || "Unknown",
+        details: { feeInr },
+    });
+    emitUpdate();
+    res.status(200).json(new api_response_js_1.ApiResponse(200, { feeInr, feePaise: feeInr * 100, updatedAt: updated?.updatedAt }, `Career Assistance fee updated to ₹${feeInr}.`));
 });
 /**
  * POST /api/v1/admin/career-assistance/form-config/reset

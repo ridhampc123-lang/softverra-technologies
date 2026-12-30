@@ -3,9 +3,11 @@ import {
   DEFAULT_CAREER_ASSISTANCE_STEPS,
   type ICareerAssistanceFormStep,
 } from "../constants/career-assistance-form-defaults.js";
+import { CAREER_ASSISTANCE_FEE_INR } from "../constants/career-assistance.constants.js";
 
 export interface ICareerAssistanceFormConfig extends Document {
   configKey: string;
+  feeInr: number;
   steps: ICareerAssistanceFormStep[];
   updatedBy?: mongoose.Types.ObjectId | null;
   updatedAt: Date;
@@ -48,6 +50,7 @@ const FormStepSchema = new Schema(
 const CareerAssistanceFormConfigSchema = new Schema<ICareerAssistanceFormConfig>(
   {
     configKey: { type: String, required: true, unique: true, default: "default" },
+    feeInr: { type: Number, default: CAREER_ASSISTANCE_FEE_INR, min: 0 },
     steps: {
       type: [FormStepSchema],
       default: DEFAULT_CAREER_ASSISTANCE_STEPS,
@@ -67,8 +70,21 @@ export async function getActiveCareerAssistanceFormConfig(): Promise<ICareerAssi
   if (!doc) {
     doc = await CareerAssistanceFormConfig.create({
       configKey: "default",
+      feeInr: CAREER_ASSISTANCE_FEE_INR,
       steps: DEFAULT_CAREER_ASSISTANCE_STEPS,
     });
   }
   return doc;
+}
+
+export async function getCareerAssistanceFeeConfig(): Promise<{ feeInr: number; feePaise: number }> {
+  const doc = await getActiveCareerAssistanceFormConfig();
+  const feeInr =
+    typeof doc.feeInr === "number" && Number.isFinite(doc.feeInr) && doc.feeInr >= 0
+      ? Math.round(doc.feeInr)
+      : CAREER_ASSISTANCE_FEE_INR;
+  return {
+    feeInr,
+    feePaise: feeInr * 100,
+  };
 }

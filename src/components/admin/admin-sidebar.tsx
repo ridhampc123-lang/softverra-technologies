@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SoftverraLogoMark } from "@/components/common/softverra-logo-mark";
@@ -123,14 +124,19 @@ export function AdminSidebar() {
       }`}
     >
       {/* Brand Header */}
-      <div className="p-4 border-b border-slate-800/80 flex items-center justify-between">
-        <Link href="/admin" className="group flex items-center gap-3 overflow-hidden">
-          <SoftverraLogoMark size={38} />
-          {!isCollapsed && (
-            <div className="flex flex-col leading-none">
-              <span className="font-extrabold text-white text-base tracking-tight">Softverra</span>
-              <span className="text-[10px] text-blue-400 font-bold uppercase tracking-widest mt-0.5">Admin Studio</span>
-            </div>
+      <div className="p-4 border-b border-slate-800/80 flex items-center justify-between gap-2">
+        <Link href="/admin" className="group flex items-center overflow-hidden min-w-0">
+          {isCollapsed ? (
+            <SoftverraLogoMark size={34} />
+          ) : (
+            <Image
+              src="/logos/softverra-logo-dark.png"
+              alt="Softverra Technologies"
+              width={168}
+              height={40}
+              priority
+              className="h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+            />
           )}
         </Link>
 

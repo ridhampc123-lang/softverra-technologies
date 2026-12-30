@@ -1117,10 +1117,10 @@ export function CareerAssistanceRegistrationFlow() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-              Step {stepIdx + 1} of {totalStepCount} · ₹299 One-Time Fee
+              Step {stepIdx + 1} of {totalStepCount} · ₹{publicConfig?.feeInr ?? 299} One-Time Fee
             </p>
             <h3 className="font-heading text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">
-              {currentStep ? currentStep.title : "Review, Consent & Pay ₹299"}
+              {currentStep ? currentStep.title : `Review, Consent & Pay ₹${publicConfig?.feeInr ?? 299}`}
             </h3>
             {currentStep?.subtitle && (
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
@@ -1190,7 +1190,7 @@ export function CareerAssistanceRegistrationFlow() {
                 stepIdx === reviewStepIndex ? "text-blue-600" : "text-slate-400"
               }`}
             >
-              {totalStepCount}. Pay ₹299
+              {totalStepCount}. Pay ₹{publicConfig?.feeInr ?? 299}
             </span>
           </div>
         </div>
@@ -1352,7 +1352,7 @@ export function CareerAssistanceRegistrationFlow() {
                         <Link href="/refund-policy" target="_blank" className="text-blue-600 underline">
                           Fee and Refund Policy
                         </Link>{" "}
-                        for the ₹299 one-time fee.
+                        for the ₹{publicConfig?.feeInr ?? 299} one-time fee.
                       </>
                     ),
                   },
@@ -1386,7 +1386,9 @@ export function CareerAssistanceRegistrationFlow() {
                   One-Time Registration & Guidance Fee
                 </p>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-extrabold text-slate-900 dark:text-white">₹299</span>
+                  <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
+                    ₹{publicConfig?.feeInr ?? 299}
+                  </span>
                   <span className="text-xs text-slate-500">INR · Secured by Razorpay</span>
                 </div>
                 {publicConfig && !publicConfig.razorpayConfigured && (

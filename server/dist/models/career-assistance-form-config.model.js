@@ -35,8 +35,10 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CareerAssistanceFormConfig = void 0;
 exports.getActiveCareerAssistanceFormConfig = getActiveCareerAssistanceFormConfig;
+exports.getCareerAssistanceFeeConfig = getCareerAssistanceFeeConfig;
 const mongoose_1 = __importStar(require("mongoose"));
 const career_assistance_form_defaults_js_1 = require("../constants/career-assistance-form-defaults.js");
+const career_assistance_constants_js_1 = require("../constants/career-assistance.constants.js");
 const FormFieldSchema = new mongoose_1.Schema({
     fieldKey: { type: String, required: true, trim: true },
     label: { type: String, required: true, trim: true },
@@ -64,6 +66,7 @@ const FormStepSchema = new mongoose_1.Schema({
 }, { _id: false });
 const CareerAssistanceFormConfigSchema = new mongoose_1.Schema({
     configKey: { type: String, required: true, unique: true, default: "default" },
+    feeInr: { type: Number, default: career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_INR, min: 0 },
     steps: {
         type: [FormStepSchema],
         default: career_assistance_form_defaults_js_1.DEFAULT_CAREER_ASSISTANCE_STEPS,
@@ -76,8 +79,19 @@ async function getActiveCareerAssistanceFormConfig() {
     if (!doc) {
         doc = await exports.CareerAssistanceFormConfig.create({
             configKey: "default",
+            feeInr: career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_INR,
             steps: career_assistance_form_defaults_js_1.DEFAULT_CAREER_ASSISTANCE_STEPS,
         });
     }
     return doc;
+}
+async function getCareerAssistanceFeeConfig() {
+    const doc = await getActiveCareerAssistanceFormConfig();
+    const feeInr = typeof doc.feeInr === "number" && Number.isFinite(doc.feeInr) && doc.feeInr >= 0
+        ? Math.round(doc.feeInr)
+        : career_assistance_constants_js_1.CAREER_ASSISTANCE_FEE_INR;
+    return {
+        feeInr,
+        feePaise: feeInr * 100,
+    };
 }

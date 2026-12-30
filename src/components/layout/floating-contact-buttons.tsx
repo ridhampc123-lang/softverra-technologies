@@ -7,11 +7,16 @@ import { PhoneIcon, MailIcon, MessageCircleIcon } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
 import { navigationConfig } from "@/config/navigation"
+import { siteConfig } from "@/config/site"
 import { cn } from "@/lib/utils"
 
 function FloatingContactButtons() {
   const phoneHref = useMemo(() => `tel:${navigationConfig.contact.phone.replace(/[^\d+]/g, "")}`, [])
-  const waHref = useMemo(() => `https://wa.me/${navigationConfig.contact.phone.replace(/[^\d]/g, "")}`, [])
+  const waHref = useMemo(() => {
+    const digits = navigationConfig.contact.phone.replace(/[^\d]/g, "")
+    const text = encodeURIComponent(siteConfig.whatsappMessage)
+    return `https://wa.me/${digits}?text=${text}`
+  }, [])
 
   return (
     <div className="fixed right-4 bottom-20 z-[64] hidden flex-col gap-2 lg:flex">
