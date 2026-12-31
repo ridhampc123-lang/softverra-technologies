@@ -1,5 +1,8 @@
 import mongoose, { Schema, Document } from "mongoose";
 
+export type BatchMode = "Online" | "Offline" | "Hybrid";
+export type BatchStatus = "upcoming" | "active" | "completed" | "cancelled" | "archived";
+
 export interface IStudentBatch extends Document {
   code: string;
   name: string;
@@ -9,8 +12,14 @@ export interface IStudentBatch extends Document {
   endDate?: Date;
   timezone: string;
   scheduleDays: string[];
-  status: "upcoming" | "active" | "completed" | "archived";
+  classTiming: string;
+  classDuration: string;
   maxCapacity: number;
+  enrollmentDeadline?: Date;
+  mode: BatchMode;
+  meetingLink: string;
+  notes?: string;
+  status: BatchStatus;
   createdBy?: mongoose.Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
@@ -26,13 +35,24 @@ const StudentBatchSchema = new Schema<IStudentBatch>(
     endDate: { type: Date },
     timezone: { type: String, default: "Asia/Kolkata" },
     scheduleDays: [{ type: String, trim: true }],
-    status: {
+    classTiming: { type: String, default: "", trim: true },
+    classDuration: { type: String, default: "", trim: true },
+    maxCapacity: { type: Number, default: 50, min: 1 },
+    enrollmentDeadline: { type: Date },
+    mode: {
       type: String,
-      enum: ["upcoming", "active", "completed", "archived"],
-      default: "active",
+      enum: ["Online", "Offline", "Hybrid"],
+      default: "Online",
       index: true,
     },
-    maxCapacity: { type: Number, default: 50, min: 1 },
+    meetingLink: { type: String, default: "", trim: true },
+    notes: { type: String, default: "", trim: true },
+    status: {
+      type: String,
+      enum: ["upcoming", "active", "completed", "cancelled", "archived"],
+      default: "upcoming",
+      index: true,
+    },
     createdBy: { type: Schema.Types.ObjectId, ref: "User" },
   },
   { timestamps: true }

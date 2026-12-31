@@ -13,7 +13,12 @@ export interface IStudentProgressHistoryItem {
 export interface IStudentProgress extends Document {
   studentId: mongoose.Types.ObjectId;
   courseId?: mongoose.Types.ObjectId;
+  batchId?: mongoose.Types.ObjectId;
   overallProgressPercent: number;
+  attendancePercentage: number;
+  assignmentCompletionPercentage: number;
+  completedModuleIds: mongoose.Types.ObjectId[];
+  completedLessonIds: mongoose.Types.ObjectId[];
   performanceRemarks: string;
   improvementSuggestions: string;
   rating?: number;
@@ -27,7 +32,12 @@ const StudentProgressSchema = new Schema<IStudentProgress>(
   {
     studentId: { type: Schema.Types.ObjectId, ref: "Student", required: true, unique: true, index: true },
     courseId: { type: Schema.Types.ObjectId, ref: "StudentCourse" },
+    batchId: { type: Schema.Types.ObjectId, ref: "StudentBatch" },
     overallProgressPercent: { type: Number, default: 0, min: 0, max: 100 },
+    attendancePercentage: { type: Number, default: 0, min: 0, max: 100 },
+    assignmentCompletionPercentage: { type: Number, default: 0, min: 0, max: 100 },
+    completedModuleIds: [{ type: Schema.Types.ObjectId, ref: "CourseModule" }],
+    completedLessonIds: [{ type: Schema.Types.ObjectId, ref: "CourseLesson" }],
     performanceRemarks: { type: String, default: "" },
     improvementSuggestions: { type: String, default: "" },
     rating: { type: Number, min: 1, max: 5 },

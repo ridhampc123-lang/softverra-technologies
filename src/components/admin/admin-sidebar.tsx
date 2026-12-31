@@ -39,6 +39,19 @@ const navGroups = [
     ]
   },
   {
+    title: "Learning Management",
+    items: [
+      { label: "Overview", href: "/admin/lms", icon: LayoutDashboard },
+      { label: "Courses", href: "/admin/lms/courses", icon: GraduationCap },
+      { label: "Batches", href: "/admin/lms/batches", icon: CalendarDays },
+      { label: "Students & Enrollments", href: "/admin/lms/enrollments", icon: Users },
+      { label: "Mentors", href: "/admin/lms/mentors", icon: UserPlus },
+      { label: "Class Schedule", href: "/admin/lms/schedule", icon: Video },
+      { label: "Attendance", href: "/admin/lms/attendance", icon: Clock },
+      { label: "Progress & Reports", href: "/admin/lms/reports", icon: LineChart },
+    ]
+  },
+  {
     title: "HR & Recruitment",
     items: [
       { label: "Recruitment & Jobs", href: "/admin/careers", icon: UserPlus },

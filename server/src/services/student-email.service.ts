@@ -1,6 +1,6 @@
-import { sendEmail } from "./email.service.js";
+import { sendEmail, sendEmailWithStatus, type EmailDeliveryResult } from "./email.service.js";
 
-export const sendStudentInvitationEmail = async (params: {
+export const sendStudentInvitationEmailWithStatus = async (params: {
   email: string;
   name: string;
   studentId: string;
@@ -8,7 +8,7 @@ export const sendStudentInvitationEmail = async (params: {
   batchName?: string;
   portalLoginUrl: string;
   activationUrl: string;
-}) => {
+}): Promise<EmailDeliveryResult> => {
   const html = `
     <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 620px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
       <div style="background-color: #0f172a; padding: 32px 28px; text-align: center;">
@@ -72,11 +72,24 @@ export const sendStudentInvitationEmail = async (params: {
     </div>
   `;
 
-  return sendEmail({
+  return sendEmailWithStatus({
     to: params.email,
     subject: `Welcome to Softverra Student Portal (${params.studentId}) — Activate Your Account`,
     html,
   });
+};
+
+export const sendStudentInvitationEmail = async (params: {
+  email: string;
+  name: string;
+  studentId: string;
+  courseName?: string;
+  batchName?: string;
+  portalLoginUrl: string;
+  activationUrl: string;
+}): Promise<boolean> => {
+  const result = await sendStudentInvitationEmailWithStatus(params);
+  return result.sent;
 };
 
 export const sendStudentPortalEmail = async (params: {

@@ -17,6 +17,9 @@ export interface ILearningResource extends Document {
   type: LearningResourceType;
   courseId?: mongoose.Types.ObjectId;
   batchId?: mongoose.Types.ObjectId;
+  moduleId?: mongoose.Types.ObjectId;
+  lessonId?: mongoose.Types.ObjectId;
+  classSessionId?: mongoose.Types.ObjectId;
   externalUrl: string;
   file?: IStoredFileMeta;
   isPublished: boolean;
@@ -62,6 +65,9 @@ const LearningResourceSchema = new Schema<ILearningResource>(
     },
     courseId: { type: Schema.Types.ObjectId, ref: "StudentCourse", index: true },
     batchId: { type: Schema.Types.ObjectId, ref: "StudentBatch", index: true },
+    moduleId: { type: Schema.Types.ObjectId, ref: "CourseModule", index: true },
+    lessonId: { type: Schema.Types.ObjectId, ref: "CourseLesson", index: true },
+    classSessionId: { type: Schema.Types.ObjectId, ref: "ClassSession", index: true },
     externalUrl: { type: String, default: "", trim: true },
     file: { type: ResourceFileSchema, default: undefined },
     isPublished: { type: Boolean, default: true, index: true },

@@ -42,7 +42,8 @@ function isAdminOrSuperAdmin(req) {
     return role === "SUPER_ADMIN" || role === "ADMIN";
 }
 function getClientBaseUrl() {
-    return (process.env.CLIENT_URL || "http://localhost:3000").replace(/\/$/, "");
+    const raw = process.env.CLIENT_URL || process.env.FRONTEND_URL || "http://localhost:3000";
+    return raw.split(",")[0].trim().replace(/\/$/, "");
 }
 async function getMentorBatchIds(userId) {
     const batches = await student_batch_model_js_1.StudentBatch.find({ mentorId: userId }).select("_id").lean();
@@ -309,14 +310,15 @@ async function provisionStudentAccount(params) {
         params.batchId ? student_batch_model_js_1.StudentBatch.findById(params.batchId).select("name").lean() : null,
     ]);
     const baseUrl = getClientBaseUrl();
-    await (0, student_email_service_js_1.sendStudentInvitationEmail)({
+    const activationUrl = `${baseUrl}/activate?token=${rawToken}`;
+    const emailResult = await (0, student_email_service_js_1.sendStudentInvitationEmailWithStatus)({
         email: cleanEmail,
         name: student.name,
         studentId: student.studentId,
         courseName: courseDoc?.title,
         batchName: batchDoc?.name,
         portalLoginUrl: `${baseUrl}/login`,
-        activationUrl: `${baseUrl}/activate?token=${rawToken}`,
+        activationUrl,
     });
     await student_portal_service_js_1.StudentPortalService.logAudit({
         actorUserId: params.actorUserId,
@@ -342,7 +344,12 @@ async function provisionStudentAccount(params) {
             },
         });
     }
-    return student;
+    return {
+        ...student.toObject(),
+        emailSent: emailResult.sent,
+        emailError: emailResult.error || null,
+        activationUrl,
+    };
 }
 exports.listStudents = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { search, courseId, batchId, mentorId, status, page = "1", limit = "50" } = req.query;
@@ -397,14 +404,17 @@ exports.createStudent = (0, async_handler_js_1.asyncHandler)(async (req, res) =>
     if (!name || !email) {
         throw new api_error_js_1.ApiError(400, "Student name and email are required.");
     }
-    const student = await provisionStudentAccount({
+    const result = await provisionStudentAccount({
         ...req.body,
         actorUserId: req.user.userId,
         actorName: req.user.name,
         actorRole: req.user.role,
         ipAddress: req.ip,
     });
-    return res.status(201).json(new api_response_js_1.ApiResponse(201, student, "Student created and invitation sent"));
+    const message = result.emailSent
+        ? "Student created and invitation email sent"
+        : "Student created, but invitation email failed to send. Share the activation link directly.";
+    return res.status(201).json(new api_response_js_1.ApiResponse(201, result, message));
 });
 exports.bulkCreateStudents = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { students, courseId, batchId, mentorId, joiningDate } = req.body;
@@ -577,19 +587,41 @@ exports.resendStudentInvitation = (0, async_handler_js_1.asyncHandler)(async (re
         student.batchId ? student_batch_model_js_1.StudentBatch.findById(student.batchId).select("name").lean() : null,
     ]);
     const baseUrl = getClientBaseUrl();
-    const emailSent = await (0, student_email_service_js_1.sendStudentInvitationEmail)({
+    const activationUrl = `${baseUrl}/activate?token=${rawToken}`;
+    const emailResult = await (0, student_email_service_js_1.sendStudentInvitationEmailWithStatus)({
         email: student.email,
         name: student.name,
         studentId: student.studentId,
         courseName: courseDoc?.title,
         batchName: batchDoc?.name,
         portalLoginUrl: `${baseUrl}/login`,
-        activationUrl: `${baseUrl}/activate?token=${rawToken}`,
+        activationUrl,
     });
-    if (!emailSent) {
-        throw new api_error_js_1.ApiError(502, "Invitation token regenerated, but email delivery failed. Please verify SMTP configuration on the server.");
-    }
-    return res.status(200).json(new api_response_js_1.ApiResponse(200, { emailSent: true }, "Invitation email resent"));
+    await student_portal_service_js_1.StudentPortalService.logAudit({
+        actorUserId: req.user.userId,
+        actorName: req.user.name || "Admin",
+        actorRole: req.user.role,
+        studentId: student._id,
+        action: "STUDENT_INVITATION_RESENT",
+        entityType: "Student",
+        entityId: student._id.toString(),
+        details: {
+            email: student.email,
+            emailSent: emailResult.sent,
+            emailError: emailResult.error || null,
+        },
+        ipAddress: req.ip,
+    });
+    const message = emailResult.sent
+        ? "Invitation email resent successfully"
+        : "Invitation link regenerated, but email delivery failed. Copy the activation link below.";
+    return res.status(200).json(new api_response_js_1.ApiResponse(200, {
+        emailSent: emailResult.sent,
+        emailError: emailResult.error || null,
+        activationUrl,
+        expiresAt,
+        email: student.email,
+    }, message));
 });
 exports.resetStudentAccess = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const student = await assertStudentAccess(req, String(req.params.id));

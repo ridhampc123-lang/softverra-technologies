@@ -1,6 +1,6 @@
 import React from "react";
-import { StudentManagementWorkspace } from "@/components/students/student-management-workspace";
+import { MentorLmsWorkspace } from "@/components/lms/mentor-lms-workspace";
 
 export default function MentorPage() {
-  return <StudentManagementWorkspace mode="mentor" />;
+  return <MentorLmsWorkspace />;
 }

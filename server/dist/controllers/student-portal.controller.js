@@ -20,6 +20,7 @@ const attendance_session_model_js_1 = require("../models/attendance-session.mode
 const attendance_record_model_js_1 = require("../models/attendance-record.model.js");
 const attendance_correction_request_model_js_1 = require("../models/attendance-correction-request.model.js");
 const online_meeting_model_js_1 = require("../models/online-meeting.model.js");
+const class_session_model_js_1 = require("../models/class-session.model.js");
 const learning_resource_model_js_1 = require("../models/learning-resource.model.js");
 const student_announcement_model_js_1 = require("../models/student-announcement.model.js");
 const student_notification_model_js_1 = require("../models/student-notification.model.js");
@@ -688,7 +689,7 @@ exports.downloadStudentTicketAttachment = (0, async_handler_js_1.asyncHandler)(a
 exports.getStudentCalendar = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const student = await requireStudentRecord(req);
     const batchId = student.batchId ? student.batchId._id || student.batchId : null;
-    const [assignments, meetings, sessions, announcements] = await Promise.all([
+    const [assignments, meetings, sessions, classSessions, announcements] = await Promise.all([
         task_assignment_model_js_1.TaskAssignment.find({ studentId: student._id })
             .populate("taskId", "title priority isArchived")
             .lean(),
@@ -700,6 +701,7 @@ exports.getStudentCalendar = (0, async_handler_js_1.asyncHandler)(async (req, re
             ],
         }).lean(),
         batchId ? attendance_session_model_js_1.AttendanceSession.find({ batchId }).lean() : Promise.resolve([]),
+        batchId ? class_session_model_js_1.ClassSession.find({ batchId, status: { $ne: "Cancelled" } }).lean() : Promise.resolve([]),
         student_announcement_model_js_1.StudentAnnouncement.find({
             priority: { $in: ["important", "urgent"] },
             $or: [
@@ -752,6 +754,20 @@ exports.getStudentCalendar = (0, async_handler_js_1.asyncHandler)(async (req, re
             date: new Date(ann.createdAt).toISOString(),
             type: "announcement",
             meta: { priority: ann.priority },
+        });
+    }
+    for (const cs of classSessions) {
+        events.push({
+            id: cs._id.toString(),
+            type: "session",
+            title: cs.title,
+            date: new Date(cs.sessionDate).toISOString(),
+            status: cs.status,
+            meta: {
+                meetingUrl: cs.meetingLink,
+                startTime: cs.startTime,
+                endTime: cs.endTime,
+            },
         });
     }
     events.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());

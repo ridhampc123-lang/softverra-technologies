@@ -3,18 +3,61 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.sendCertificateCorrectionUpdateEmail = exports.sendCertificatePaymentFailedEmail = exports.sendCertificateRevokedEmail = exports.sendCertificateIssuedEmail = exports.sendCertificateApplicationEmail = exports.sendCareerAssistanceCandidateEmail = exports.sendCareerAssistanceConfirmationEmail = exports.sendLeadMeetingLinkEmail = exports.sendMeetingInviteEmail = exports.sendClientWelcomeEmail = exports.sendWelcomeEmail = exports.sendEmail = void 0;
+exports.sendCertificateCorrectionUpdateEmail = exports.sendCertificatePaymentFailedEmail = exports.sendCertificateRevokedEmail = exports.sendCertificateIssuedEmail = exports.sendCertificateApplicationEmail = exports.sendCareerAssistanceCandidateEmail = exports.sendCareerAssistanceConfirmationEmail = exports.sendLeadMeetingLinkEmail = exports.sendMeetingInviteEmail = exports.sendClientWelcomeEmail = exports.sendWelcomeEmail = exports.sendEmail = exports.sendEmailWithStatus = void 0;
 const nodemailer_1 = __importDefault(require("nodemailer"));
-const sendEmail = async ({ to, subject, html, }) => {
+const sendEmailWithStatus = async ({ to, subject, html, }) => {
     try {
+        // 1. Prefer Resend HTTP API if RESEND_API_KEY is configured (works reliably on Render/cloud where SMTP ports may be blocked)
+        const resendApiKey = process.env.RESEND_API_KEY?.trim();
+        if (resendApiKey) {
+            const fromAddress = process.env.SMTP_FROM?.trim() ||
+                process.env.RESEND_FROM?.trim() ||
+                "Softverra Technologies <onboarding@resend.dev>";
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 12000);
+            try {
+                const resp = await fetch("https://api.resend.com/emails", {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${resendApiKey}`,
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        from: fromAddress,
+                        to: [to],
+                        subject,
+                        html,
+                    }),
+                    signal: controller.signal,
+                });
+                if (!resp.ok) {
+                    const errBody = await resp.text();
+                    const errMsg = `Resend API error (${resp.status}): ${errBody}`;
+                    console.warn(`[Email Service Warning] ${errMsg}`);
+                    return { sent: false, error: errMsg, provider: "resend" };
+                }
+                console.log(`[Email Service] Email sent via Resend to ${to}`);
+                return { sent: true, provider: "resend" };
+            }
+            finally {
+                clearTimeout(timeoutId);
+            }
+        }
+        // 2. Fallback to SMTP via Nodemailer with strict timeouts so requests never hang
         const smtpUser = process.env.SMTP_USER?.trim();
         const smtpPass = process.env.SMTP_PASS?.trim();
-        if (!smtpUser || !smtpPass || smtpUser.includes("example.com") || smtpPass === "your-password" || smtpPass === "xxxx") {
+        if (!smtpUser ||
+            !smtpPass ||
+            smtpUser.includes("example.com") ||
+            smtpPass === "your-password" ||
+            smtpPass === "xxxx") {
+            const msg = "SMTP credentials (SMTP_USER / SMTP_PASS) are missing or set to placeholder values.";
             if (process.env.NODE_ENV === "production") {
-                throw new Error("Email Service Mock Mode is disabled in production. Please provide valid SMTP credentials in .env");
+                console.warn(`[Email Service Warning] ${msg}`);
+                return { sent: false, error: msg, provider: "smtp" };
             }
             console.log(`[Email Service (Mock Mode)] Skipped live delivery to ${to}. Subject: "${subject}".`);
-            return false;
+            return { sent: false, error: "Email service is in development mock mode.", provider: "mock" };
         }
         const smtpHost = (process.env.SMTP_HOST || "smtp.gmail.com").trim();
         const smtpPort = parseInt(process.env.SMTP_PORT || "587", 10);
@@ -26,6 +69,9 @@ const sendEmail = async ({ to, subject, html, }) => {
             host: smtpHost,
             port: smtpPort,
             secure: smtpSecure,
+            connectionTimeout: 10000,
+            greetingTimeout: 10000,
+            socketTimeout: 15000,
             auth: {
                 user: smtpUser,
                 pass: normalizedPass,
@@ -38,17 +84,32 @@ const sendEmail = async ({ to, subject, html, }) => {
             html,
         });
         console.log(`[Email Service] Email sent successfully to ${to}`);
-        return true;
+        return { sent: true, provider: "smtp" };
     }
     catch (error) {
-        if (error?.code === "EAUTH" || error?.responseCode === 535 || error?.message?.includes("Invalid login")) {
-            console.warn(`[Email Service Warning] Could not send email to ${to} due to invalid SMTP credentials (SMTP_USER/SMTP_PASS in .env). System flow continued normally.`);
+        let reason = error?.message || String(error);
+        if (error?.code === "EAUTH" || error?.responseCode === 535 || reason.includes("Invalid login")) {
+            reason =
+                "Invalid SMTP credentials (SMTP_USER / SMTP_PASS). If using Gmail, use a 16-character App Password.";
+            console.warn(`[Email Service Warning] Could not send email to ${to}: ${reason}`);
+        }
+        else if (error?.code === "ETIMEDOUT" ||
+            error?.code === "ESOCKET" ||
+            error?.code === "ECONNREFUSED" ||
+            error?.name === "AbortError") {
+            reason = `SMTP server (${process.env.SMTP_HOST || "smtp.gmail.com"}:${process.env.SMTP_PORT || "587"}) timed out or refused connection. On Render, consider using RESEND_API_KEY (HTTPS) or port 465/587.`;
+            console.warn(`[Email Service Warning] Could not send email to ${to}: ${reason}`);
         }
         else {
-            console.warn(`[Email Service Warning] Failed to send email to ${to}: ${error?.message || error}. System flow continued normally.`);
+            console.warn(`[Email Service Warning] Failed to send email to ${to}: ${reason}. System flow continued normally.`);
         }
-        return false;
+        return { sent: false, error: reason, provider: "smtp" };
     }
+};
+exports.sendEmailWithStatus = sendEmailWithStatus;
+const sendEmail = async ({ to, subject, html, }) => {
+    const result = await (0, exports.sendEmailWithStatus)({ to, subject, html });
+    return result.sent;
 };
 exports.sendEmail = sendEmail;
 const sendWelcomeEmail = async (email, name, activationUrl) => {

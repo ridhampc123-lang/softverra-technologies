@@ -43,11 +43,37 @@ const StudentEnrollmentSchema = new mongoose_1.Schema({
     completedAt: { type: Date },
     status: {
         type: String,
-        enum: ["active", "completed", "dropped"],
+        enum: ["active", "completed", "dropped", "transferred"],
         default: "active",
         index: true,
     },
+    paymentStatus: {
+        type: String,
+        enum: ["Pending", "Partial", "Paid", "Waived"],
+        default: "Pending",
+        index: true,
+    },
     completedMilestones: [{ type: String }],
+    enrolledBy: { type: mongoose_1.Schema.Types.ObjectId, ref: "User" },
+    notes: { type: String, default: "", trim: true },
+    enrollmentHistory: [
+        {
+            action: {
+                type: String,
+                enum: ["enrolled", "transferred", "removed", "completed", "reactivated"],
+                required: true,
+            },
+            fromBatchId: { type: mongoose_1.Schema.Types.ObjectId, ref: "StudentBatch" },
+            toBatchId: { type: mongoose_1.Schema.Types.ObjectId, ref: "StudentBatch" },
+            fromCourseId: { type: mongoose_1.Schema.Types.ObjectId, ref: "StudentCourse" },
+            toCourseId: { type: mongoose_1.Schema.Types.ObjectId, ref: "StudentCourse" },
+            reason: { type: String, default: "" },
+            changedBy: { type: mongoose_1.Schema.Types.ObjectId, ref: "User" },
+            changedByName: { type: String, default: "" },
+            changedAt: { type: Date, default: Date.now },
+        },
+    ],
 }, { timestamps: true });
 StudentEnrollmentSchema.index({ studentId: 1, courseId: 1 }, { unique: true });
+StudentEnrollmentSchema.index({ batchId: 1, status: 1 });
 exports.StudentEnrollment = mongoose_1.default.model("StudentEnrollment", StudentEnrollmentSchema);

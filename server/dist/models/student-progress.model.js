@@ -38,7 +38,12 @@ const mongoose_1 = __importStar(require("mongoose"));
 const StudentProgressSchema = new mongoose_1.Schema({
     studentId: { type: mongoose_1.Schema.Types.ObjectId, ref: "Student", required: true, unique: true, index: true },
     courseId: { type: mongoose_1.Schema.Types.ObjectId, ref: "StudentCourse" },
+    batchId: { type: mongoose_1.Schema.Types.ObjectId, ref: "StudentBatch" },
     overallProgressPercent: { type: Number, default: 0, min: 0, max: 100 },
+    attendancePercentage: { type: Number, default: 0, min: 0, max: 100 },
+    assignmentCompletionPercentage: { type: Number, default: 0, min: 0, max: 100 },
+    completedModuleIds: [{ type: mongoose_1.Schema.Types.ObjectId, ref: "CourseModule" }],
+    completedLessonIds: [{ type: mongoose_1.Schema.Types.ObjectId, ref: "CourseLesson" }],
     performanceRemarks: { type: String, default: "" },
     improvementSuggestions: { type: String, default: "" },
     rating: { type: Number, min: 1, max: 5 },

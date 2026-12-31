@@ -82,6 +82,46 @@ export class PermissionService {
       };
     }
 
+    if (user.role === "MENTOR") {
+      const { MentorProfile, MENTOR_RIGHTS } = await import("../models/mentor-profile.model.js");
+      const profile = await MentorProfile.findOne({ userId: user._id }).lean();
+      if (profile && !profile.isActive) {
+        throw new ApiError(403, "Mentor account is inactive. Access is blocked.");
+      }
+      const rights = profile?.rights?.length ? profile.rights : [...MENTOR_RIGHTS];
+      const perms = new Set<string>();
+      if (rights.includes("view_assigned_batches") || rights.includes("view_assigned_students")) {
+        perms.add("lms.view");
+        perms.add("students.view");
+      }
+      if (rights.includes("manage_sessions")) {
+        perms.add("lms.sessions.manage");
+        perms.add("students.meetings.manage");
+      }
+      if (rights.includes("upload_materials")) {
+        perms.add("students.resources.manage");
+      }
+      if (rights.includes("record_attendance")) {
+        perms.add("lms.attendance.manage");
+        perms.add("students.attendance.manage");
+      }
+      if (rights.includes("update_progress") || rights.includes("share_assignments")) {
+        perms.add("students.tasks.manage");
+      }
+      if (rights.includes("communicate_students")) {
+        perms.add("students.announcements.manage");
+        perms.add("students.support.manage");
+      }
+      return {
+        permissions: Array.from(perms),
+        employeeId: undefined as string | undefined,
+        employeeStatus: "active" as string,
+        revision: 1,
+        resourceScopes: { lms: "assigned", students: "assigned" } as Record<string, string>,
+        userId,
+      };
+    }
+
     if (user.role === "STUDENT") {
       const { Student } = await import("../models/student.model.js");
       const student = await Student.findOne({

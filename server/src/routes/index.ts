@@ -13,6 +13,7 @@ import serviceRoutes from "./service.routes.js";
 import chatRoutes from "./chat.routes.js";
 import studentRoutes from "./student.routes.js";
 import studentAdminRoutes from "./student-admin.routes.js";
+import lmsRoutes from "./lms.routes.js";
 import certificateApplicantRoutes from "./certificate-applicant.routes.js";
 import { internshipOfferPublicRouter } from "./internship-offer.routes.js";
 
@@ -33,6 +34,8 @@ router.use("/chat", chatRoutes);
 router.use("/student", studentRoutes);
 router.use("/admin/students", studentAdminRoutes);
 router.use("/mentor", studentAdminRoutes);
+router.use("/admin/lms", lmsRoutes);
+router.use("/mentor/lms", lmsRoutes);
 router.use("/certificates", certificateApplicantRoutes);
 router.use("/internship-offers", internshipOfferPublicRouter);
 

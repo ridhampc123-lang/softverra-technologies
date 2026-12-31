@@ -133,7 +133,8 @@ export const submitLeadInquiry = async (payload: {
   portfolioUrl?: string;
   roleInterest?: string;
   experienceLevel?: string;
-  message: string;
+  resumeFileName?: string;
+  message?: string;
 }) => {
   const { data } = await apiClient.post("/leads", payload);
   return data.data;

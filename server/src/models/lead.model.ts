@@ -15,6 +15,7 @@ export interface ILead extends Document {
   portfolioUrl?: string;
   roleInterest?: string;
   experienceLevel?: string;
+  resumeFileName?: string;
   status: "new" | "contacted" | "qualified" | "converted" | "closed";
   meetingLink?: string;
   meetingTime?: string;
@@ -32,13 +33,14 @@ const LeadSchema = new Schema<ILead>(
     serviceCategory: { type: String, required: true, default: "General Inquiry" },
     budgetRange: { type: String, default: "Undisclosed" },
     timeline: { type: String, default: "Flexible" },
-    message: { type: String, required: true },
+    message: { type: String, default: "" },
     inquiryType: { type: String, enum: ["project", "candidate"], default: "project" },
     sourcePlatform: { type: String, default: "Website" },
     linkedinUrl: { type: String, default: "" },
     portfolioUrl: { type: String, default: "" },
     roleInterest: { type: String, default: "" },
     experienceLevel: { type: String, default: "" },
+    resumeFileName: { type: String, default: "" },
     status: {
       type: String,
       enum: ["new", "contacted", "qualified", "converted", "closed"],

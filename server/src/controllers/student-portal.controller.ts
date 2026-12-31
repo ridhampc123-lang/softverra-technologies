@@ -17,6 +17,7 @@ import { AttendanceSession } from "../models/attendance-session.model.js";
 import { AttendanceRecord } from "../models/attendance-record.model.js";
 import { AttendanceCorrectionRequest } from "../models/attendance-correction-request.model.js";
 import { OnlineMeeting } from "../models/online-meeting.model.js";
+import { ClassSession } from "../models/class-session.model.js";
 import { LearningResource } from "../models/learning-resource.model.js";
 import { StudentAnnouncement } from "../models/student-announcement.model.js";
 import { StudentNotification } from "../models/student-notification.model.js";
@@ -904,7 +905,7 @@ export const getStudentCalendar = asyncHandler(async (req: AuthenticatedRequest,
   const student = await requireStudentRecord(req);
   const batchId = student.batchId ? (student.batchId as any)._id || student.batchId : null;
 
-  const [assignments, meetings, sessions, announcements] = await Promise.all([
+  const [assignments, meetings, sessions, classSessions, announcements] = await Promise.all([
     TaskAssignment.find({ studentId: student._id })
       .populate("taskId", "title priority isArchived")
       .lean(),
@@ -916,6 +917,7 @@ export const getStudentCalendar = asyncHandler(async (req: AuthenticatedRequest,
       ],
     }).lean(),
     batchId ? AttendanceSession.find({ batchId }).lean() : Promise.resolve([]),
+    batchId ? ClassSession.find({ batchId, status: { $ne: "Cancelled" } }).lean() : Promise.resolve([]),
     StudentAnnouncement.find({
       priority: { $in: ["important", "urgent"] },
       $or: [
@@ -981,6 +983,21 @@ export const getStudentCalendar = asyncHandler(async (req: AuthenticatedRequest,
       date: new Date(ann.createdAt).toISOString(),
       type: "announcement",
       meta: { priority: ann.priority },
+    });
+  }
+
+  for (const cs of classSessions as any[]) {
+    events.push({
+      id: cs._id.toString(),
+      type: "session",
+      title: cs.title,
+      date: new Date(cs.sessionDate).toISOString(),
+      status: cs.status,
+      meta: {
+        meetingUrl: cs.meetingLink,
+        startTime: cs.startTime,
+        endTime: cs.endTime,
+      },
     });
   }
 

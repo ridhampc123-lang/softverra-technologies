@@ -20,6 +20,7 @@ export const createLead = asyncHandler(async (req: Request, res: Response) => {
     portfolioUrl,
     roleInterest,
     experienceLevel,
+    resumeFileName,
     message,
   } = req.body;
 
@@ -39,7 +40,8 @@ export const createLead = asyncHandler(async (req: Request, res: Response) => {
     portfolioUrl: portfolioUrl || "",
     roleInterest: roleInterest || "",
     experienceLevel: experienceLevel || "",
-    message,
+    resumeFileName: resumeFileName || "",
+    message: message || "",
   });
 
   try {

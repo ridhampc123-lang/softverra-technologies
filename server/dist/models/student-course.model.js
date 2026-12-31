@@ -38,8 +38,43 @@ const mongoose_1 = __importStar(require("mongoose"));
 const StudentCourseSchema = new mongoose_1.Schema({
     code: { type: String, required: true, unique: true, uppercase: true, trim: true, index: true },
     title: { type: String, required: true, trim: true },
+    category: {
+        type: String,
+        enum: ["Development", "AI/ML", "Design", "Marketing"],
+        default: "Development",
+        index: true,
+    },
+    thumbnail: { type: String, default: "", trim: true },
+    shortDescription: { type: String, default: "", trim: true },
+    fullDescription: { type: String, default: "", trim: true },
     description: { type: String, default: "", trim: true },
+    duration: { type: String, default: "3 months", trim: true },
     durationWeeks: { type: Number, default: 12, min: 1 },
+    level: {
+        type: String,
+        enum: ["Beginner", "Intermediate", "Advanced"],
+        default: "Beginner",
+        index: true,
+    },
+    totalModules: { type: Number, default: 0, min: 0 },
+    totalLessons: { type: Number, default: 0, min: 0 },
+    courseFee: { type: Number, default: 0, min: 0 },
+    discountFee: { type: Number, default: null, min: 0 },
+    prerequisites: [{ type: String, trim: true }],
+    learningOutcomes: [{ type: String, trim: true }],
+    courseType: {
+        type: String,
+        enum: ["Live", "Recorded", "Hybrid"],
+        default: "Live",
+        index: true,
+    },
+    certificateAvailable: { type: Boolean, default: true },
+    status: {
+        type: String,
+        enum: ["Draft", "Published", "Archived"],
+        default: "Published",
+        index: true,
+    },
     milestones: [
         {
             key: { type: String, required: true, trim: true },

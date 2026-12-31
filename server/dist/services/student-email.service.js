@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.sendStudentPortalEmail = exports.sendStudentInvitationEmail = void 0;
+exports.sendStudentPortalEmail = exports.sendStudentInvitationEmail = exports.sendStudentInvitationEmailWithStatus = void 0;
 const email_service_js_1 = require("./email.service.js");
-const sendStudentInvitationEmail = async (params) => {
+const sendStudentInvitationEmailWithStatus = async (params) => {
     const html = `
     <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 620px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
       <div style="background-color: #0f172a; padding: 32px 28px; text-align: center;">
@@ -61,11 +61,16 @@ const sendStudentInvitationEmail = async (params) => {
       </div>
     </div>
   `;
-    return (0, email_service_js_1.sendEmail)({
+    return (0, email_service_js_1.sendEmailWithStatus)({
         to: params.email,
         subject: `Welcome to Softverra Student Portal (${params.studentId}) — Activate Your Account`,
         html,
     });
+};
+exports.sendStudentInvitationEmailWithStatus = sendStudentInvitationEmailWithStatus;
+const sendStudentInvitationEmail = async (params) => {
+    const result = await (0, exports.sendStudentInvitationEmailWithStatus)(params);
+    return result.sent;
 };
 exports.sendStudentInvitationEmail = sendStudentInvitationEmail;
 const sendStudentPortalEmail = async (params) => {
