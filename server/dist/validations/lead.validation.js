@@ -11,6 +11,12 @@ exports.createLeadSchema = zod_1.z.object({
         serviceCategory: zod_1.z.string().optional(),
         budgetRange: zod_1.z.string().optional(),
         timeline: zod_1.z.string().optional(),
+        inquiryType: zod_1.z.enum(["project", "candidate"]).optional(),
+        sourcePlatform: zod_1.z.string().optional(),
+        linkedinUrl: zod_1.z.string().optional(),
+        portfolioUrl: zod_1.z.string().optional(),
+        roleInterest: zod_1.z.string().optional(),
+        experienceLevel: zod_1.z.string().optional(),
         message: zod_1.z.string().min(3, "Message is required"),
     }),
 });

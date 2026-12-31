@@ -127,6 +127,12 @@ export const submitLeadInquiry = async (payload: {
   serviceCategory?: string;
   budgetRange?: string;
   timeline?: string;
+  inquiryType?: "project" | "candidate";
+  sourcePlatform?: string;
+  linkedinUrl?: string;
+  portfolioUrl?: string;
+  roleInterest?: string;
+  experienceLevel?: string;
   message: string;
 }) => {
   const { data } = await apiClient.post("/leads", payload);

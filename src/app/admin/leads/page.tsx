@@ -48,6 +48,12 @@ interface LeadItem {
   budget?: string;
   timeline?: string;
   message?: string;
+  inquiryType?: "project" | "candidate";
+  sourcePlatform?: string;
+  linkedinUrl?: string;
+  portfolioUrl?: string;
+  roleInterest?: string;
+  experienceLevel?: string;
   status: "new" | "contacted" | "qualified" | "converted" | "closed";
   meetingLink?: string;
   meetingTime?: string;
@@ -68,6 +74,7 @@ export default function LeadsCRMPage() {
 
   const [selectedLead, setSelectedLead] = useState<LeadItem | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [inquiryFilter, setInquiryFilter] = useState<"all" | "project" | "candidate">("all");
 
   // Meeting Link Form state inside Modal
   const [meetingLink, setMeetingLink] = useState("");
@@ -159,6 +166,13 @@ export default function LeadsCRMPage() {
   };
 
   const totalCount = leads.length;
+  const candidateCount = leads.filter((l: any) => l.inquiryType === "candidate").length;
+  const projectCount = totalCount - candidateCount;
+  const filteredLeads = leads.filter((l: any) => {
+    if (inquiryFilter === "candidate") return l.inquiryType === "candidate";
+    if (inquiryFilter === "project") return l.inquiryType !== "candidate";
+    return true;
+  });
   const newCount = leads.filter((l: any) => l.status === "new").length;
   const inProgressCount = leads.filter((l: any) => l.status === "contacted" || l.status === "qualified").length;
   const convertedCount = leads.filter((l: any) => l.status === "converted").length;
@@ -176,6 +190,11 @@ export default function LeadsCRMPage() {
             <div>
               <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <span>{leadName}</span>
+                {row.inquiryType === "candidate" && (
+                  <span className="px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-300 text-[10px] font-bold border border-purple-500/25">
+                    Candidate{row.sourcePlatform ? ` · ${row.sourcePlatform}` : ""}
+                  </span>
+                )}
                 {row.status === "new" && (
                   <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse inline-block" title="New Inquiry" />
                 )}
@@ -351,13 +370,35 @@ export default function LeadsCRMPage() {
         </div>
       </div>
 
+      {/* Inquiry Type Filter Tabs */}
+      <div className="flex flex-wrap items-center gap-2">
+        {[
+          { id: "all" as const, label: `All Inquiries (${totalCount})` },
+          { id: "project" as const, label: `Project Leads (${projectCount})` },
+          { id: "candidate" as const, label: `Candidate Contacts (${candidateCount})` },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setInquiryFilter(tab.id)}
+            className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all ${
+              inquiryFilter === tab.id
+                ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {/* Main Data Table */}
       <AdminDataTable
-        title="Inbound Project Inquiries & Leads CRM"
-        description="Review, analyze detailed project scopes, change inquiry statuses, and send Google Meet strategy links directly to prospects."
+        title="Inbound Project Inquiries & Candidate Contacts"
+        description="Review project leads and direct candidate contacts (LinkedIn, referrals, job portals), update statuses, and send Google Meet links."
         columns={columns}
-        data={isLoading ? [] : leads}
-        searchPlaceholder="Search leads by prospect name, email, or company..."
+        data={isLoading ? [] : filteredLeads}
+        searchPlaceholder="Search by name, email, platform, or company..."
       />
 
       {/* Full Scope & Google Meet Response Modal */}
@@ -401,6 +442,47 @@ export default function LeadsCRMPage() {
                 </a>
               </div>
             </div>
+
+            {/* Candidate Profile Links (when inquiryType === "candidate") */}
+            {selectedLead.inquiryType === "candidate" && (
+              <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-900/50 space-y-2">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-purple-700 dark:text-purple-300">
+                  Candidate Direct Contact ({selectedLead.sourcePlatform || "Direct"})
+                </div>
+                <div className="flex flex-wrap gap-3 text-xs">
+                  {selectedLead.roleInterest && (
+                    <span>
+                      <strong>Role:</strong> {selectedLead.roleInterest}
+                    </span>
+                  )}
+                  {selectedLead.experienceLevel && (
+                    <span>
+                      <strong>Experience:</strong> {selectedLead.experienceLevel}
+                    </span>
+                  )}
+                  {selectedLead.linkedinUrl && (
+                    <a
+                      href={selectedLead.linkedinUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-blue-600 dark:text-blue-400 font-bold inline-flex items-center gap-1 hover:underline"
+                    >
+                      LinkedIn Profile <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                  {selectedLead.portfolioUrl && (
+                    <a
+                      href={selectedLead.portfolioUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-blue-600 dark:text-blue-400 font-bold inline-flex items-center gap-1 hover:underline"
+                    >
+                      Portfolio / GitHub <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Structured Scope Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

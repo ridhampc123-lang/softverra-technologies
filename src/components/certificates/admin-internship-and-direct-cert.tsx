@@ -42,6 +42,7 @@ export function ShareableLinksPanel() {
     { label: "Internship Offer Form", path: "/internship-apply" },
     { label: "Verify Certificate", path: "/verify" },
     { label: "Career Assistance", path: "/career-assistance" },
+    { label: "Candidate Contact", path: "/candidate-contact" },
   ];
 
   const copyLink = async (fullUrl: string, label: string) => {
