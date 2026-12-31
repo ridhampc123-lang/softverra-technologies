@@ -335,6 +335,20 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
     onError: (err: any) => toast.error(err.response?.data?.message || "Failed to reset access"),
   });
 
+  const [studentPwdTarget, setStudentPwdTarget] = useState<{ id: string; name: string; email: string } | null>(null);
+  const [studentNewPwd, setStudentNewPwd] = useState("");
+  const setStudentPasswordMutation = useMutation({
+    mutationFn: ({ id, newPassword }: { id: string; newPassword: string }) =>
+      studentAdminApi.setPassword(id, newPassword, apiPrefix),
+    onSuccess: () => {
+      toast.success("Student password updated successfully");
+      setStudentPwdTarget(null);
+      setStudentNewPwd("");
+      queryClient.invalidateQueries({ queryKey: ["studentPortalAdmin"] });
+    },
+    onError: (err: any) => toast.error(err?.response?.data?.message || "Failed to update password"),
+  });
+
   const createCourseMutation = useMutation({
     mutationFn: (p: any) => studentAdminApi.createCourse(p, apiPrefix),
     onSuccess: () => {
@@ -1336,6 +1350,19 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
                       >
                         <KeyRound className="w-3.5 h-3.5" /> Reset Access
                       </button>
+                      <button
+                        onClick={() => {
+                          setStudentPwdTarget({
+                            id: studentDetail.student._id,
+                            name: studentDetail.student.name,
+                            email: studentDetail.student.email,
+                          });
+                          setStudentNewPwd("");
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-blue-100 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 text-xs font-bold inline-flex items-center gap-1"
+                      >
+                        <KeyRound className="w-3.5 h-3.5" /> Set Password
+                      </button>
                       {studentDetail.student.status !== "suspended" ? (
                         <button
                           onClick={() =>
@@ -2267,6 +2294,84 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
               ))}
             </div>
           </div>
+        </div>
+      )}
+
+      {studentPwdTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (studentNewPwd.length < 8) {
+                toast.error("Password must be at least 8 characters long.");
+                return;
+              }
+              setStudentPasswordMutation.mutate({
+                id: studentPwdTarget.id,
+                newPassword: studentNewPwd,
+              });
+            }}
+            className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl space-y-4"
+          >
+            <div>
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <KeyRound className="w-4 h-4 text-blue-600" />
+                Set / Reset Student Password
+              </h3>
+              <p className="text-xs text-slate-500 mt-1">
+                {studentPwdTarget.name} ({studentPwdTarget.email})
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                New Password (min 8 characters)
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  required
+                  minLength={8}
+                  value={studentNewPwd}
+                  onChange={(e) => setStudentNewPwd(e.target.value)}
+                  placeholder="Enter or generate password..."
+                  className="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+                    let out = "";
+                    for (let i = 0; i < 12; i++) {
+                      out += chars[Math.floor(Math.random() * chars.length)];
+                    }
+                    setStudentNewPwd(out);
+                  }}
+                  className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold"
+                >
+                  Generate
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-500">
+                Copy this password before saving — it is stored securely as a one-way hash.
+              </p>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setStudentPwdTarget(null)}
+                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={setStudentPasswordMutation.isPending}
+                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold disabled:opacity-60"
+              >
+                {setStudentPasswordMutation.isPending ? "Saving..." : "Save Password"}
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>

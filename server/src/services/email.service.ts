@@ -21,13 +21,20 @@ export const sendEmail = async ({
       return false;
     }
 
+    const smtpHost = (process.env.SMTP_HOST || "smtp.gmail.com").trim();
+    const smtpPort = parseInt(process.env.SMTP_PORT || "587", 10);
+    const smtpSecure = process.env.SMTP_SECURE === "true" || smtpPort === 465;
+    const normalizedPass = smtpHost.includes("gmail.com")
+      ? smtpPass.replace(/\s+/g, "")
+      : smtpPass;
+
     const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST || "smtp.gmail.com",
-      port: parseInt(process.env.SMTP_PORT || "587", 10),
-      secure: process.env.SMTP_SECURE === "true",
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpSecure,
       auth: {
         user: smtpUser,
-        pass: smtpPass,
+        pass: normalizedPass,
       },
     });
 

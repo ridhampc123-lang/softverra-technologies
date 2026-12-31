@@ -23,6 +23,7 @@ import {
   updateStudentStatus,
   resendStudentInvitation,
   resetStudentAccess,
+  adminSetStudentPassword,
   listAdminTasks,
   createAdminTask,
   archiveAdminTask,
@@ -224,6 +225,11 @@ router.post(
   "/:id/reset-access",
   requireRoleOrPermission(["SUPER_ADMIN", "ADMIN"], ["students.edit"]),
   resetStudentAccess
+);
+router.patch(
+  "/:id/reset-password",
+  requireRoleOrPermission(["SUPER_ADMIN", "ADMIN"], ["students.edit"]),
+  adminSetStudentPassword
 );
 router.post(
   "/:id/evaluate",

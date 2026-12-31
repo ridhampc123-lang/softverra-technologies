@@ -159,6 +159,11 @@ export const deleteAdminUser = async (id: string) => {
   return data.data;
 };
 
+export const resetAdminUserPassword = async (id: string, newPassword: string) => {
+  const { data } = await apiClient.patch(`/admin/users/${id}/reset-password`, { newPassword });
+  return data;
+};
+
 
 export const getAdminLeads = async () => {
   try {

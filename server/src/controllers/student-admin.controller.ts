@@ -729,7 +729,7 @@ export const resendStudentInvitation = asyncHandler(
     ]);
 
     const baseUrl = getClientBaseUrl();
-    await sendStudentInvitationEmail({
+    const emailSent = await sendStudentInvitationEmail({
       email: student.email,
       name: student.name,
       studentId: student.studentId,
@@ -739,7 +739,14 @@ export const resendStudentInvitation = asyncHandler(
       activationUrl: `${baseUrl}/activate?token=${rawToken}`,
     });
 
-    return res.status(200).json(new ApiResponse(200, null, "Invitation email resent"));
+    if (!emailSent) {
+      throw new ApiError(
+        502,
+        "Invitation token regenerated, but email delivery failed. Please verify SMTP configuration on the server."
+      );
+    }
+
+    return res.status(200).json(new ApiResponse(200, { emailSent: true }, "Invitation email resent"));
   }
 );
 
@@ -766,6 +773,60 @@ export const resetStudentAccess = asyncHandler(
     return res
       .status(200)
       .json(new ApiResponse(200, null, "Active sessions revoked and password reset link sent."));
+  }
+);
+
+export const adminSetStudentPassword = asyncHandler(
+  async (req: AuthenticatedRequest, res: Response) => {
+    const newPassword = String(req.body?.newPassword || "");
+    if (newPassword.length < 8) {
+      throw new ApiError(400, "New password must be at least 8 characters long.");
+    }
+
+    const student = await assertStudentAccess(req, String(req.params.id));
+    if (!student.userId) {
+      throw new ApiError(400, "Linked user account not found.");
+    }
+
+    const user = await User.findById(student.userId).select("+password");
+    if (!user) {
+      throw new ApiError(404, "Linked user account not found.");
+    }
+
+    user.password = newPassword;
+    user.failedLoginAttempts = 0;
+    user.lockUntil = undefined;
+    user.isEmailVerified = true;
+    user.activationToken = undefined;
+    user.activationExpires = undefined;
+    await user.save();
+
+    if (student.status === "pending_activation") {
+      student.status = "active";
+      await student.save();
+    }
+
+    await StudentInvitation.updateMany(
+      { studentId: student._id, status: "pending" },
+      { $set: { status: "accepted", acceptedAt: new Date() } }
+    );
+
+    await RefreshToken.updateMany({ userId: student.userId }, { $set: { isRevoked: true } });
+
+    await StudentPortalService.logAudit({
+      actorUserId: req.user!.userId,
+      actorName: req.user!.name || "Admin",
+      actorRole: req.user!.role,
+      studentId: student._id,
+      action: "STUDENT_PASSWORD_SET_BY_ADMIN",
+      entityType: "Student",
+      entityId: student._id.toString(),
+      ipAddress: req.ip,
+    });
+
+    return res
+      .status(200)
+      .json(new ApiResponse(200, null, "Student password updated successfully."));
   }
 );
 

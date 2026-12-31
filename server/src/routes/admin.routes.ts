@@ -3,6 +3,7 @@ import {
   getAdminDashboardMetrics,
   getAllUsers,
   updateUser,
+  adminResetUserPassword,
   deleteUser,
   getAllLeads,
   updateLeadStatus,
@@ -186,6 +187,7 @@ router.get("/metrics", requirePermission("dashboard.view", "analytics.view"), ge
 // Users Management (Super Admin Only - prevents privilege escalation)
 router.get("/users", requireSuperAdmin, getAllUsers);
 router.patch("/users/:id", requireSuperAdmin, updateUser);
+router.patch("/users/:id/reset-password", requireSuperAdmin, adminResetUserPassword);
 router.delete("/users/:id", requireSuperAdmin, deleteUser);
 
 // Leads Management

@@ -126,6 +126,8 @@ export const studentAdminApi = {
     (await apiClient.post(`${prefix}/${id}/resend-invitation`)).data,
   resetAccess: async (id: string, prefix = "/admin/students") =>
     (await apiClient.post(`${prefix}/${id}/reset-access`)).data,
+  setPassword: async (id: string, newPassword: string, prefix = "/admin/students") =>
+    (await apiClient.patch(`${prefix}/${id}/reset-password`, { newPassword })).data,
   evaluateProgress: async (id: string, payload: any, prefix = "/admin/students") =>
     (await apiClient.post(`${prefix}/${id}/evaluate`, payload)).data.data,
 

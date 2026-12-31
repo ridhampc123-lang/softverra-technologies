@@ -53,6 +53,7 @@ router.get("/metrics", (0, auth_middleware_js_1.requirePermission)("dashboard.vi
 // Users Management (Super Admin Only - prevents privilege escalation)
 router.get("/users", auth_middleware_js_1.requireSuperAdmin, admin_controller_js_1.getAllUsers);
 router.patch("/users/:id", auth_middleware_js_1.requireSuperAdmin, admin_controller_js_1.updateUser);
+router.patch("/users/:id/reset-password", auth_middleware_js_1.requireSuperAdmin, admin_controller_js_1.adminResetUserPassword);
 router.delete("/users/:id", auth_middleware_js_1.requireSuperAdmin, admin_controller_js_1.deleteUser);
 // Leads Management
 router.get("/leads", (0, auth_middleware_js_1.requirePermission)("leads.view"), admin_controller_js_1.getAllLeads);

@@ -62,6 +62,7 @@ router.put("/:id", (0, auth_middleware_js_1.requireRoleOrPermission)(["SUPER_ADM
 router.patch("/:id/status", (0, auth_middleware_js_1.requireRoleOrPermission)(["SUPER_ADMIN", "ADMIN"], ["students.edit"]), student_admin_controller_js_1.updateStudentStatus);
 router.post("/:id/resend-invitation", (0, auth_middleware_js_1.requireRoleOrPermission)(["SUPER_ADMIN", "ADMIN"], ["students.edit"]), student_admin_controller_js_1.resendStudentInvitation);
 router.post("/:id/reset-access", (0, auth_middleware_js_1.requireRoleOrPermission)(["SUPER_ADMIN", "ADMIN"], ["students.edit"]), student_admin_controller_js_1.resetStudentAccess);
+router.patch("/:id/reset-password", (0, auth_middleware_js_1.requireRoleOrPermission)(["SUPER_ADMIN", "ADMIN"], ["students.edit"]), student_admin_controller_js_1.adminSetStudentPassword);
 router.post("/:id/evaluate", (0, auth_middleware_js_1.requireRoleOrPermission)(["SUPER_ADMIN", "ADMIN", "MENTOR"], ["students.tasks.manage"]), student_admin_controller_js_1.evaluateStudentProgress);
 // Individual Student Fee & Audit Endpoints
 router.get("/:id/fees", requireAdminOrMentor, student_fee_controller_js_1.getAdminStudentFeeDetails);

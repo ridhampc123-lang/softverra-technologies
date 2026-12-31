@@ -3,8 +3,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.updatePayment = exports.createPayment = exports.getAllPayments = exports.deleteInvoice = exports.updateInvoice = exports.createInvoice = exports.getAllInvoices = exports.deleteMilestone = exports.updateMilestone = exports.createMilestone = exports.getAllMilestones = exports.deleteProject = exports.updateProject = exports.createProject = exports.getAllProjects = exports.deleteTask = exports.updateTask = exports.createTask = exports.getAllTasks = exports.deleteLeaveRequest = exports.updateLeaveRequest = exports.createLeaveRequest = exports.getAllLeaveRequests = exports.deleteAttendance = exports.updateAttendance = exports.createAttendance = exports.getAllAttendance = exports.deleteDepartment = exports.updateDepartment = exports.createDepartment = exports.getAllDepartments = exports.deleteEmployee = exports.updateEmployee = exports.getEmployeeById = exports.createEmployee = exports.getAllEmployees = exports.deleteClient = exports.getClientById = exports.updateClient = exports.createClient = exports.getAllClients = exports.sendLeadMeetingLink = exports.deleteLead = exports.updateLeadStatus = exports.getAllLeads = exports.deleteUser = exports.updateUser = exports.getAllUsers = exports.getAdminDashboardMetrics = exports.uploadMediaImage = void 0;
-exports.updateAdminSiteSettings = exports.getAdminSiteSettings = exports.getAdminReportsData = exports.getAdminAnalyticsData = exports.deleteCareer = exports.updateCareer = exports.createCareer = exports.getAllCareers = exports.downloadMedia = exports.deleteMedia = exports.getAllMedia = exports.deleteService = exports.updateService = exports.createService = exports.getAllServices = exports.deleteRole = exports.createRole = exports.updateRole = exports.getRoles = exports.getPermissions = exports.getAuditLogs = exports.deleteTicket = exports.updateTicket = exports.getAllTickets = exports.deleteMeeting = exports.updateMeeting = exports.createMeeting = exports.getAllMeetings = exports.deleteMessage = exports.updateMessageStatus = exports.getAllMessages = exports.deleteContract = exports.updateContract = exports.createContract = exports.getAllContracts = exports.deleteProposal = exports.updateProposal = exports.createProposal = exports.getAllProposals = exports.deletePayment = void 0;
+exports.createPayment = exports.getAllPayments = exports.deleteInvoice = exports.updateInvoice = exports.createInvoice = exports.getAllInvoices = exports.deleteMilestone = exports.updateMilestone = exports.createMilestone = exports.getAllMilestones = exports.deleteProject = exports.updateProject = exports.createProject = exports.getAllProjects = exports.deleteTask = exports.updateTask = exports.createTask = exports.getAllTasks = exports.deleteLeaveRequest = exports.updateLeaveRequest = exports.createLeaveRequest = exports.getAllLeaveRequests = exports.deleteAttendance = exports.updateAttendance = exports.createAttendance = exports.getAllAttendance = exports.deleteDepartment = exports.updateDepartment = exports.createDepartment = exports.getAllDepartments = exports.deleteEmployee = exports.updateEmployee = exports.getEmployeeById = exports.createEmployee = exports.getAllEmployees = exports.deleteClient = exports.getClientById = exports.updateClient = exports.createClient = exports.getAllClients = exports.sendLeadMeetingLink = exports.deleteLead = exports.updateLeadStatus = exports.getAllLeads = exports.deleteUser = exports.adminResetUserPassword = exports.updateUser = exports.getAllUsers = exports.getAdminDashboardMetrics = exports.uploadMediaImage = void 0;
+exports.updateAdminSiteSettings = exports.getAdminSiteSettings = exports.getAdminReportsData = exports.getAdminAnalyticsData = exports.deleteCareer = exports.updateCareer = exports.createCareer = exports.getAllCareers = exports.downloadMedia = exports.deleteMedia = exports.getAllMedia = exports.deleteService = exports.updateService = exports.createService = exports.getAllServices = exports.deleteRole = exports.createRole = exports.updateRole = exports.getRoles = exports.getPermissions = exports.getAuditLogs = exports.deleteTicket = exports.updateTicket = exports.getAllTickets = exports.deleteMeeting = exports.updateMeeting = exports.createMeeting = exports.getAllMeetings = exports.deleteMessage = exports.updateMessageStatus = exports.getAllMessages = exports.deleteContract = exports.updateContract = exports.createContract = exports.getAllContracts = exports.deleteProposal = exports.updateProposal = exports.createProposal = exports.getAllProposals = exports.deletePayment = exports.updatePayment = void 0;
 const mongoose_1 = __importDefault(require("mongoose"));
 const path_1 = __importDefault(require("path"));
 const fs_1 = __importDefault(require("fs"));
@@ -262,6 +262,37 @@ exports.updateUser = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
         details: { targetUserId: id, updatedRole: role, updatedStatus: status },
     });
     return res.status(200).json(new api_response_js_1.ApiResponse(200, updatedUser, "User updated successfully"));
+});
+exports.adminResetUserPassword = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
+    const { id } = req.params;
+    const newPassword = String(req.body?.newPassword || "");
+    if (newPassword.length < 8) {
+        throw new api_error_js_1.ApiError(400, "New password must be at least 8 characters long.");
+    }
+    const targetUser = await user_model_js_1.User.findById(id).select("+password");
+    if (!targetUser) {
+        throw new api_error_js_1.ApiError(404, "User not found");
+    }
+    if (targetUser.role === "SUPER_ADMIN" && req.user?.role !== "SUPER_ADMIN") {
+        throw new api_error_js_1.ApiError(403, "Only Super Administrators can reset a Super Admin password.");
+    }
+    targetUser.password = newPassword;
+    targetUser.failedLoginAttempts = 0;
+    targetUser.lockUntil = undefined;
+    targetUser.isEmailVerified = true;
+    targetUser.activationToken = undefined;
+    targetUser.activationExpires = undefined;
+    await targetUser.save();
+    const { RefreshToken } = await import("../models/refresh-token.model.js");
+    await RefreshToken.updateMany({ userId: targetUser._id }, { $set: { isRevoked: true } });
+    await audit_log_model_js_1.AuditLog.create({
+        userId: req.user?.userId,
+        action: "ADMIN_PASSWORD_RESET",
+        ipAddress: req.ip || "127.0.0.1",
+        userAgent: req.get("user-agent") || "Unknown",
+        details: { targetUserId: targetUser._id.toString(), targetEmail: targetUser.email },
+    });
+    return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "User password updated successfully"));
 });
 exports.deleteUser = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { id } = req.params;

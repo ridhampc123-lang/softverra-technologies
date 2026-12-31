@@ -309,6 +309,45 @@ export const updateUser = asyncHandler(async (req: any, res: Response) => {
   return res.status(200).json(new ApiResponse(200, updatedUser, "User updated successfully"));
 });
 
+export const adminResetUserPassword = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const { id } = req.params;
+  const newPassword = String(req.body?.newPassword || "");
+
+  if (newPassword.length < 8) {
+    throw new ApiError(400, "New password must be at least 8 characters long.");
+  }
+
+  const targetUser = await User.findById(id).select("+password");
+  if (!targetUser) {
+    throw new ApiError(404, "User not found");
+  }
+
+  if (targetUser.role === "SUPER_ADMIN" && req.user?.role !== "SUPER_ADMIN") {
+    throw new ApiError(403, "Only Super Administrators can reset a Super Admin password.");
+  }
+
+  targetUser.password = newPassword;
+  targetUser.failedLoginAttempts = 0;
+  targetUser.lockUntil = undefined;
+  targetUser.isEmailVerified = true;
+  targetUser.activationToken = undefined;
+  targetUser.activationExpires = undefined;
+  await targetUser.save();
+
+  const { RefreshToken } = await import("../models/refresh-token.model.js");
+  await RefreshToken.updateMany({ userId: targetUser._id }, { $set: { isRevoked: true } });
+
+  await AuditLog.create({
+    userId: req.user?.userId as any,
+    action: "ADMIN_PASSWORD_RESET",
+    ipAddress: req.ip || "127.0.0.1",
+    userAgent: req.get("user-agent") || "Unknown",
+    details: { targetUserId: targetUser._id.toString(), targetEmail: targetUser.email },
+  });
+
+  return res.status(200).json(new ApiResponse(200, null, "User password updated successfully"));
+});
+
 export const deleteUser = asyncHandler(async (req: any, res: Response) => {
   const { id } = req.params;
 

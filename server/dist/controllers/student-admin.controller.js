@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getStudentAuditLogs = exports.updateStudentPortalSettings = exports.getStudentPortalSettings = exports.replyAdminSupportTicket = exports.getAdminTicketDetail = exports.listAdminSupportTickets = exports.evaluateStudentProgress = exports.publishAnnouncement = exports.listAnnouncements = exports.deleteAdminResource = exports.createAdminResource = exports.listAdminResources = exports.updateAdminMeeting = exports.createAdminMeeting = exports.listAdminMeetings = exports.reviewAttendanceCorrectionRequest = exports.listAttendanceCorrectionRequests = exports.listAttendanceRecords = exports.markBatchAttendance = exports.downloadAdminTaskFile = exports.evaluateTaskAssignment = exports.getTaskAssignmentSubmissions = exports.archiveAdminTask = exports.createAdminTask = exports.listAdminTasks = exports.resetStudentAccess = exports.resendStudentInvitation = exports.updateStudentStatus = exports.updateStudent = exports.getStudentDetailById = exports.bulkCreateStudents = exports.createStudent = exports.listStudents = exports.updateBatch = exports.createBatch = exports.listBatches = exports.updateCourse = exports.createCourse = exports.listCourses = exports.listAvailableMentors = exports.getAdminStudentDashboard = void 0;
+exports.getStudentAuditLogs = exports.updateStudentPortalSettings = exports.getStudentPortalSettings = exports.replyAdminSupportTicket = exports.getAdminTicketDetail = exports.listAdminSupportTickets = exports.evaluateStudentProgress = exports.publishAnnouncement = exports.listAnnouncements = exports.deleteAdminResource = exports.createAdminResource = exports.listAdminResources = exports.updateAdminMeeting = exports.createAdminMeeting = exports.listAdminMeetings = exports.reviewAttendanceCorrectionRequest = exports.listAttendanceCorrectionRequests = exports.listAttendanceRecords = exports.markBatchAttendance = exports.downloadAdminTaskFile = exports.evaluateTaskAssignment = exports.getTaskAssignmentSubmissions = exports.archiveAdminTask = exports.createAdminTask = exports.listAdminTasks = exports.adminSetStudentPassword = exports.resetStudentAccess = exports.resendStudentInvitation = exports.updateStudentStatus = exports.updateStudent = exports.getStudentDetailById = exports.bulkCreateStudents = exports.createStudent = exports.listStudents = exports.updateBatch = exports.createBatch = exports.listBatches = exports.updateCourse = exports.createCourse = exports.listCourses = exports.listAvailableMentors = exports.getAdminStudentDashboard = void 0;
 const crypto_1 = __importDefault(require("crypto"));
 const fs_1 = __importDefault(require("fs"));
 const async_handler_js_1 = require("../utils/async-handler.js");
@@ -577,7 +577,7 @@ exports.resendStudentInvitation = (0, async_handler_js_1.asyncHandler)(async (re
         student.batchId ? student_batch_model_js_1.StudentBatch.findById(student.batchId).select("name").lean() : null,
     ]);
     const baseUrl = getClientBaseUrl();
-    await (0, student_email_service_js_1.sendStudentInvitationEmail)({
+    const emailSent = await (0, student_email_service_js_1.sendStudentInvitationEmail)({
         email: student.email,
         name: student.name,
         studentId: student.studentId,
@@ -586,7 +586,10 @@ exports.resendStudentInvitation = (0, async_handler_js_1.asyncHandler)(async (re
         portalLoginUrl: `${baseUrl}/login`,
         activationUrl: `${baseUrl}/activate?token=${rawToken}`,
     });
-    return res.status(200).json(new api_response_js_1.ApiResponse(200, null, "Invitation email resent"));
+    if (!emailSent) {
+        throw new api_error_js_1.ApiError(502, "Invitation token regenerated, but email delivery failed. Please verify SMTP configuration on the server.");
+    }
+    return res.status(200).json(new api_response_js_1.ApiResponse(200, { emailSent: true }, "Invitation email resent"));
 });
 exports.resetStudentAccess = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const student = await assertStudentAccess(req, String(req.params.id));
@@ -608,6 +611,46 @@ exports.resetStudentAccess = (0, async_handler_js_1.asyncHandler)(async (req, re
     return res
         .status(200)
         .json(new api_response_js_1.ApiResponse(200, null, "Active sessions revoked and password reset link sent."));
+});
+exports.adminSetStudentPassword = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
+    const newPassword = String(req.body?.newPassword || "");
+    if (newPassword.length < 8) {
+        throw new api_error_js_1.ApiError(400, "New password must be at least 8 characters long.");
+    }
+    const student = await assertStudentAccess(req, String(req.params.id));
+    if (!student.userId) {
+        throw new api_error_js_1.ApiError(400, "Linked user account not found.");
+    }
+    const user = await user_model_js_1.User.findById(student.userId).select("+password");
+    if (!user) {
+        throw new api_error_js_1.ApiError(404, "Linked user account not found.");
+    }
+    user.password = newPassword;
+    user.failedLoginAttempts = 0;
+    user.lockUntil = undefined;
+    user.isEmailVerified = true;
+    user.activationToken = undefined;
+    user.activationExpires = undefined;
+    await user.save();
+    if (student.status === "pending_activation") {
+        student.status = "active";
+        await student.save();
+    }
+    await student_invitation_model_js_1.StudentInvitation.updateMany({ studentId: student._id, status: "pending" }, { $set: { status: "accepted", acceptedAt: new Date() } });
+    await refresh_token_model_js_1.RefreshToken.updateMany({ userId: student.userId }, { $set: { isRevoked: true } });
+    await student_portal_service_js_1.StudentPortalService.logAudit({
+        actorUserId: req.user.userId,
+        actorName: req.user.name || "Admin",
+        actorRole: req.user.role,
+        studentId: student._id,
+        action: "STUDENT_PASSWORD_SET_BY_ADMIN",
+        entityType: "Student",
+        entityId: student._id.toString(),
+        ipAddress: req.ip,
+    });
+    return res
+        .status(200)
+        .json(new api_response_js_1.ApiResponse(200, null, "Student password updated successfully."));
 });
 // ==================== TASKS MANAGEMENT ====================
 exports.listAdminTasks = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
