@@ -7,6 +7,7 @@ import { MenuIcon, MailIcon, PhoneIcon, MessageCircleIcon, SearchIcon, ArrowRigh
 
 import { navigationConfig } from "@/config/navigation"
 import { siteConfig } from "@/config/site"
+import { usePublicSiteSettingsQuery } from "@/hooks/use-api-queries"
 import { useLenis } from "@/providers/smooth-scroll-provider"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -18,6 +19,22 @@ function MobileNavigation() {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
   const { lenis } = useLenis()
+  const { data: siteSettings } = usePublicSiteSettingsQuery()
+
+  const eyebrow = siteSettings?.mobileSidebar?.eyebrow || "Navigation"
+  const heading = siteSettings?.mobileSidebar?.title || `Explore ${siteConfig.shortName}`
+  const connectLabel = siteSettings?.mobileSidebar?.connectLabel || "Connect"
+  const primaryCtaLabel = siteSettings?.mobileSidebar?.primaryCtaLabel || "Book consultation"
+  const primaryCtaHref = siteSettings?.mobileSidebar?.primaryCtaHref || "/book-consultation"
+  const secondaryCtaLabel = siteSettings?.mobileSidebar?.secondaryCtaLabel || "Contact sales"
+  const secondaryCtaHref = siteSettings?.mobileSidebar?.secondaryCtaHref || "/contact"
+  const contactEmail = siteSettings?.contactEmail || navigationConfig.contact.email
+  const contactPhone = siteSettings?.contactPhone || navigationConfig.contact.phone
+  const whatsappMessage = siteSettings?.whatsappMessage || siteConfig.whatsappMessage
+  const linkedinUrl = siteSettings?.socialLinks?.linkedin || "https://www.linkedin.com"
+  const githubUrl = siteSettings?.socialLinks?.github || "https://github.com"
+  const twitterUrl = siteSettings?.socialLinks?.twitter || "https://x.com"
+  const instagramUrl = siteSettings?.socialLinks?.instagram || ""
 
   // Automatically close sidebar when pathname changes
   useEffect(() => {
@@ -67,8 +84,8 @@ function MobileNavigation() {
           className="flex flex-col flex-1 h-full min-h-0 overflow-y-auto overscroll-contain p-5 pt-12 gap-6"
         >
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">Navigation</p>
-            <h2 className="font-heading text-2xl font-semibold tracking-[-0.03em]">Explore Softverra</h2>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">{eyebrow}</p>
+            <h2 className="font-heading text-2xl font-semibold tracking-[-0.03em]">{heading}</h2>
           </div>
 
           <Accordion className="space-y-2.5">
@@ -181,42 +198,43 @@ function MobileNavigation() {
           </Accordion>
 
           <div className="rounded-[1.25rem] border border-border bg-[linear-gradient(135deg,rgba(37,99,235,0.08),rgba(14,165,233,0.03))] p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Connect</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">{connectLabel}</p>
             <div className="mt-3 space-y-2 text-sm text-muted-foreground">
-              <a href={`mailto:${navigationConfig.contact.email}`} className="flex items-center gap-2 hover:text-foreground">
+              <a href={`mailto:${contactEmail}`} className="flex items-center gap-2 hover:text-foreground">
                 <MailIcon className="size-4" aria-hidden="true" />
-                {navigationConfig.contact.email}
+                {contactEmail}
               </a>
-              <a href={`tel:${navigationConfig.contact.phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-2 hover:text-foreground">
+              <a href={`tel:${contactPhone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-2 hover:text-foreground">
                 <PhoneIcon className="size-4" aria-hidden="true" />
-                {navigationConfig.contact.phone}
+                {contactPhone}
               </a>
               <a
-                href={`https://wa.me/${navigationConfig.contact.phone.replace(/[^\d]/g, "")}?text=${encodeURIComponent(siteConfig.whatsappMessage)}`}
+                href={`https://wa.me/${contactPhone.replace(/[^\d]/g, "")}?text=${encodeURIComponent(whatsappMessage)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-2 hover:text-foreground"
               >
                 <MessageCircleIcon className="size-4" aria-hidden="true" />
-                WhatsApp: {navigationConfig.contact.phone}
+                WhatsApp: {contactPhone}
               </a>
             </div>
           </div>
 
           <div className="mt-auto grid gap-3 sm:grid-cols-2">
-            <Link href="/book-consultation" onClick={() => setOpen(false)} className={cn(buttonVariants({ size: "lg" }), "w-full")}>
-              Book consultation
+            <Link href={primaryCtaHref} onClick={() => setOpen(false)} className={cn(buttonVariants({ size: "lg" }), "w-full")}>
+              {primaryCtaLabel}
             </Link>
-            <Link href="/contact" onClick={() => setOpen(false)} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full")}>
-              Contact sales
+            <Link href={secondaryCtaHref} onClick={() => setOpen(false)} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full")}>
+              {secondaryCtaLabel}
             </Link>
           </div>
 
           <div className="flex items-center justify-between border-t border-border pt-4 text-sm text-muted-foreground">
             <div className="flex items-center gap-3">
-              <a href="https://www.linkedin.com" className="transition-colors hover:text-foreground">LinkedIn</a>
-              <a href="https://github.com" className="transition-colors hover:text-foreground">GitHub</a>
-              <a href="https://x.com" className="transition-colors hover:text-foreground">X</a>
+              {linkedinUrl ? <a href={linkedinUrl} target="_blank" rel="noreferrer" className="transition-colors hover:text-foreground">LinkedIn</a> : null}
+              {githubUrl ? <a href={githubUrl} target="_blank" rel="noreferrer" className="transition-colors hover:text-foreground">GitHub</a> : null}
+              {twitterUrl ? <a href={twitterUrl} target="_blank" rel="noreferrer" className="transition-colors hover:text-foreground">X</a> : null}
+              {instagramUrl ? <a href={instagramUrl} target="_blank" rel="noreferrer" className="transition-colors hover:text-foreground">Instagram</a> : null}
             </div>
             <Button variant="ghost" size="icon-sm" className="shrink-0">
               <SearchIcon className="size-4" aria-hidden="true" />

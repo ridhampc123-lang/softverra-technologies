@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { HeroStatCard } from "./hero-stat-card";
 import { AnimatedGradientText } from "@/components/ui/animated-gradient-text";
+import { TechnodictBadge } from "@/components/layout/technodict-badge";
 
 export function HeroLeft() {
   const stats = [
@@ -25,11 +26,12 @@ export function HeroLeft() {
 
   return (
     <div className="flex flex-col justify-center space-y-8 lg:space-y-10 max-w-2xl lg:max-w-none">
-      {/* Small Badge */}
+      {/* Small Badge & Parent Company */}
       <motion.div
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
+        className="flex flex-wrap items-center gap-3"
       >
         <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-blue-50/90 dark:bg-blue-950/80 border border-blue-200/70 dark:border-blue-800/80 backdrop-blur-md shadow-[0_2px_10px_-2px_rgba(37,99,235,0.1)] text-blue-700 dark:text-blue-300 text-xs font-semibold uppercase tracking-widest">
           <span className="relative flex h-2 w-2">
@@ -38,6 +40,7 @@ export function HeroLeft() {
           </span>
           Trusted Technology Partner
         </div>
+        <TechnodictBadge compact />
       </motion.div>
 
       {/* Large Headline */}

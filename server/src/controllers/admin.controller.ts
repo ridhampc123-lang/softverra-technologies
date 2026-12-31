@@ -8,6 +8,7 @@ import { ApiError } from "../utils/api-error.js";
 import { cloudinary } from "../config/cloudinary.js";
 import { AuthenticatedRequest } from "../types/index.js";
 import { User } from "../models/user.model.js";
+import { setMaintenanceModeCache } from "../middleware/maintenance.middleware.js";
 import { Lead } from "../models/lead.model.js";
 import { Project } from "../models/project.model.js";
 import { Blog } from "../models/blog.model.js";
@@ -1902,8 +1903,9 @@ export const getAdminSiteSettings = asyncHandler(async (_req: Request, res: Resp
       siteName: "Softverra Technologies",
       tagline: "Innovate. Build. Elevate.",
       contactEmail: "contact@softverra.tech",
-      contactPhone: "+1 (800) 555-0199",
-      address: "San Francisco, CA & London, UK",
+      contactPhone: "+91 9512654319",
+      whatsappMessage: "Hello Softverra Technologies! I would like to inquire about your services.",
+      address: "Ahmedabad, Gujarat, India",
       seoTitle: "Softverra Technologies — Enterprise Digital Engineering & AI Solutions",
       seoDescription: "Deliver world-class software, AI, cloud, and digital solutions for modern businesses.",
       maintenanceMode: false,
@@ -1919,8 +1921,11 @@ export const updateAdminSiteSettings = asyncHandler(async (req: any, res: Respon
     tagline,
     contactEmail,
     contactPhone,
+    whatsappMessage,
     address,
     socialLinks,
+    footer,
+    mobileSidebar,
     seoTitle,
     seoDescription,
     maintenanceMode,
@@ -1935,13 +1940,32 @@ export const updateAdminSiteSettings = asyncHandler(async (req: any, res: Respon
   if (tagline !== undefined) settings.tagline = tagline;
   if (contactEmail !== undefined) settings.contactEmail = contactEmail;
   if (contactPhone !== undefined) settings.contactPhone = contactPhone;
+  if (whatsappMessage !== undefined) settings.whatsappMessage = whatsappMessage;
   if (address !== undefined) settings.address = address;
-  if (socialLinks !== undefined) settings.socialLinks = socialLinks;
+  if (socialLinks !== undefined && typeof socialLinks === "object") {
+    settings.socialLinks = {
+      ...(settings.socialLinks || {}),
+      ...socialLinks,
+    };
+  }
+  if (footer !== undefined && typeof footer === "object") {
+    settings.footer = {
+      ...(settings.footer || {}),
+      ...footer,
+    };
+  }
+  if (mobileSidebar !== undefined && typeof mobileSidebar === "object") {
+    settings.mobileSidebar = {
+      ...(settings.mobileSidebar || {}),
+      ...mobileSidebar,
+    };
+  }
   if (seoTitle !== undefined) settings.seoTitle = seoTitle;
   if (seoDescription !== undefined) settings.seoDescription = seoDescription;
   if (maintenanceMode !== undefined) settings.maintenanceMode = maintenanceMode;
 
   await settings.save();
+  setMaintenanceModeCache(Boolean(settings.maintenanceMode));
 
   await AuditLog.create({
     userId: req.user?.userId,

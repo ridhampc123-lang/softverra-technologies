@@ -15,7 +15,32 @@ export default function SiteSettingsCMSPage() {
     tagline: "",
     contactEmail: "",
     contactPhone: "",
+    whatsappMessage: "",
     address: "",
+    socialLinks: {
+      linkedin: "",
+      github: "",
+      twitter: "",
+      instagram: "",
+    },
+    footer: {
+      description: "",
+      studioBadge: "",
+      studioSubtext: "",
+      newsletterTitle: "",
+      newsletterDescription: "",
+      brandWatermark: "",
+      copyrightText: "",
+    },
+    mobileSidebar: {
+      eyebrow: "",
+      title: "",
+      connectLabel: "",
+      primaryCtaLabel: "",
+      primaryCtaHref: "",
+      secondaryCtaLabel: "",
+      secondaryCtaHref: "",
+    },
     seoTitle: "",
     seoDescription: "",
     maintenanceMode: false,
@@ -28,7 +53,32 @@ export default function SiteSettingsCMSPage() {
         tagline: remoteSettings.tagline || "",
         contactEmail: remoteSettings.contactEmail || "",
         contactPhone: remoteSettings.contactPhone || "",
+        whatsappMessage: remoteSettings.whatsappMessage || "",
         address: remoteSettings.address || "",
+        socialLinks: {
+          linkedin: remoteSettings.socialLinks?.linkedin || "",
+          github: remoteSettings.socialLinks?.github || "",
+          twitter: remoteSettings.socialLinks?.twitter || "",
+          instagram: remoteSettings.socialLinks?.instagram || "",
+        },
+        footer: {
+          description: remoteSettings.footer?.description || "",
+          studioBadge: remoteSettings.footer?.studioBadge || "",
+          studioSubtext: remoteSettings.footer?.studioSubtext || "",
+          newsletterTitle: remoteSettings.footer?.newsletterTitle || "",
+          newsletterDescription: remoteSettings.footer?.newsletterDescription || "",
+          brandWatermark: remoteSettings.footer?.brandWatermark || "",
+          copyrightText: remoteSettings.footer?.copyrightText || "",
+        },
+        mobileSidebar: {
+          eyebrow: remoteSettings.mobileSidebar?.eyebrow || "",
+          title: remoteSettings.mobileSidebar?.title || "",
+          connectLabel: remoteSettings.mobileSidebar?.connectLabel || "",
+          primaryCtaLabel: remoteSettings.mobileSidebar?.primaryCtaLabel || "",
+          primaryCtaHref: remoteSettings.mobileSidebar?.primaryCtaHref || "",
+          secondaryCtaLabel: remoteSettings.mobileSidebar?.secondaryCtaLabel || "",
+          secondaryCtaHref: remoteSettings.mobileSidebar?.secondaryCtaHref || "",
+        },
         seoTitle: remoteSettings.seoTitle || "",
         seoDescription: remoteSettings.seoDescription || "",
         maintenanceMode: !!remoteSettings.maintenanceMode,
@@ -152,10 +202,324 @@ export default function SiteSettingsCMSPage() {
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
             />
           </div>
+
+          <div>
+            <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">WhatsApp Pre-filled Message</label>
+            <input
+              type="text"
+              value={settings.whatsappMessage}
+              onChange={(e) => setSettings({ ...settings, whatsappMessage: e.target.value })}
+              placeholder="Hello Softverra Technologies! I would like to inquire about your services."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">LinkedIn URL</label>
+              <input
+                type="url"
+                value={settings.socialLinks.linkedin}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    socialLinks: { ...settings.socialLinks, linkedin: e.target.value },
+                  })
+                }
+                placeholder="https://www.linkedin.com/company/softverra"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">GitHub URL</label>
+              <input
+                type="url"
+                value={settings.socialLinks.github}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    socialLinks: { ...settings.socialLinks, github: e.target.value },
+                  })
+                }
+                placeholder="https://github.com/softverra"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">X (Twitter) URL</label>
+              <input
+                type="url"
+                value={settings.socialLinks.twitter}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    socialLinks: { ...settings.socialLinks, twitter: e.target.value },
+                  })
+                }
+                placeholder="https://x.com/softverra"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Instagram URL</label>
+              <input
+                type="url"
+                value={settings.socialLinks.instagram}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    socialLinks: { ...settings.socialLinks, instagram: e.target.value },
+                  })
+                }
+                placeholder="https://instagram.com/softverra"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+              />
+            </div>
+          </div>
         </div>
 
         <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-          <h2 className="text-sm font-extrabold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">3. Default SEO Metadata</h2>
+          <h2 className="text-sm font-extrabold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">3. Footer Details (Dynamic)</h2>
+
+          <div>
+            <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Footer About Description</label>
+            <textarea
+              rows={2}
+              value={settings.footer.description}
+              onChange={(e) =>
+                setSettings({
+                  ...settings,
+                  footer: { ...settings.footer, description: e.target.value },
+                })
+              }
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Studio Badge Label</label>
+              <input
+                type="text"
+                value={settings.footer.studioBadge}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    footer: { ...settings.footer, studioBadge: e.target.value },
+                  })
+                }
+                placeholder="Studio"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Studio Subtext</label>
+              <input
+                type="text"
+                value={settings.footer.studioSubtext}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    footer: { ...settings.footer, studioSubtext: e.target.value },
+                  })
+                }
+                placeholder="Available worldwide"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Newsletter Heading</label>
+              <input
+                type="text"
+                value={settings.footer.newsletterTitle}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    footer: { ...settings.footer, newsletterTitle: e.target.value },
+                  })
+                }
+                placeholder="Newsletter"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Newsletter Description</label>
+              <input
+                type="text"
+                value={settings.footer.newsletterDescription}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    footer: { ...settings.footer, newsletterDescription: e.target.value },
+                  })
+                }
+                placeholder="Monthly product insights and technical notes."
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Footer Brand Watermark</label>
+              <input
+                type="text"
+                value={settings.footer.brandWatermark}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    footer: { ...settings.footer, brandWatermark: e.target.value },
+                  })
+                }
+                placeholder="Softverra"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Copyright Suffix</label>
+              <input
+                type="text"
+                value={settings.footer.copyrightText}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    footer: { ...settings.footer, copyrightText: e.target.value },
+                  })
+                }
+                placeholder="All rights reserved."
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <h2 className="text-sm font-extrabold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">4. Mobile Sidebar Details (Dynamic)</h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Sidebar Eyebrow</label>
+              <input
+                type="text"
+                value={settings.mobileSidebar.eyebrow}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    mobileSidebar: { ...settings.mobileSidebar, eyebrow: e.target.value },
+                  })
+                }
+                placeholder="Navigation"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Sidebar Heading</label>
+              <input
+                type="text"
+                value={settings.mobileSidebar.title}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    mobileSidebar: { ...settings.mobileSidebar, title: e.target.value },
+                  })
+                }
+                placeholder="Explore Softverra"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Connect Box Title</label>
+              <input
+                type="text"
+                value={settings.mobileSidebar.connectLabel}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    mobileSidebar: { ...settings.mobileSidebar, connectLabel: e.target.value },
+                  })
+                }
+                placeholder="Connect"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Primary CTA Label</label>
+              <input
+                type="text"
+                value={settings.mobileSidebar.primaryCtaLabel}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    mobileSidebar: { ...settings.mobileSidebar, primaryCtaLabel: e.target.value },
+                  })
+                }
+                placeholder="Book consultation"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Primary CTA Link</label>
+              <input
+                type="text"
+                value={settings.mobileSidebar.primaryCtaHref}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    mobileSidebar: { ...settings.mobileSidebar, primaryCtaHref: e.target.value },
+                  })
+                }
+                placeholder="/book-consultation"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Secondary CTA Label</label>
+              <input
+                type="text"
+                value={settings.mobileSidebar.secondaryCtaLabel}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    mobileSidebar: { ...settings.mobileSidebar, secondaryCtaLabel: e.target.value },
+                  })
+                }
+                placeholder="Contact sales"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Secondary CTA Link</label>
+              <input
+                type="text"
+                value={settings.mobileSidebar.secondaryCtaHref}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    mobileSidebar: { ...settings.mobileSidebar, secondaryCtaHref: e.target.value },
+                  })
+                }
+                placeholder="/contact"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:border-blue-500 outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <h2 className="text-sm font-extrabold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">5. Default SEO Metadata</h2>
 
           <div>
             <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Default Title Tag</label>
@@ -179,7 +543,7 @@ export default function SiteSettingsCMSPage() {
         </div>
 
         <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-          <h2 className="text-sm font-extrabold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">4. System Controls</h2>
+          <h2 className="text-sm font-extrabold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">6. System Controls</h2>
 
           <label className="flex items-center gap-3 cursor-pointer">
             <input

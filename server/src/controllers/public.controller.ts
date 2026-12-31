@@ -10,6 +10,7 @@ import { Industry } from "../models/industry.model.js";
 import { Technology } from "../models/technology.model.js";
 import { Meeting } from "../models/meeting.model.js";
 import { Subscriber } from "../models/subscriber.model.js";
+import { SiteSettings } from "../models/site-settings.model.js";
 
 export const getHomepageData = asyncHandler(async (_req: Request, res: Response) => {
   const [services, portfolio, testimonials, faqs] = await Promise.all([
@@ -61,5 +62,29 @@ export const subscribeNewsletter = asyncHandler(async (req: Request, res: Respon
 
   return res.status(200).json(
     new ApiResponse(200, subscriber, "Successfully subscribed to Softverra Insights newsletter")
+  );
+});
+
+export const getPublicSiteSettings = asyncHandler(async (_req: Request, res: Response) => {
+  let settings = await SiteSettings.findOne();
+  if (!settings) {
+    settings = await SiteSettings.create({});
+  }
+
+  const publicPayload = {
+    siteName: settings.siteName,
+    tagline: settings.tagline,
+    contactEmail: settings.contactEmail,
+    contactPhone: settings.contactPhone,
+    whatsappMessage: settings.whatsappMessage,
+    address: settings.address,
+    socialLinks: settings.socialLinks || {},
+    footer: settings.footer || {},
+    mobileSidebar: settings.mobileSidebar || {},
+    maintenanceMode: Boolean(settings.maintenanceMode),
+  };
+
+  return res.status(200).json(
+    new ApiResponse(200, publicPayload, "Public site settings retrieved successfully")
   );
 });

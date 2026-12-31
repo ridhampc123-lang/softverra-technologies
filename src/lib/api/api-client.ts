@@ -68,6 +68,16 @@ apiClient.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
+    if (
+      typeof window !== "undefined" &&
+      error.response?.status === 503 &&
+      error.response?.data?.maintenanceMode === true
+    ) {
+      window.dispatchEvent(
+        new CustomEvent("Softverra:maintenance-mode", { detail: { enabled: true } })
+      );
+    }
+
     if (typeof window !== "undefined" && error.response?.status === 403) {
       const msg = String(error.response?.data?.message || "");
       const serverRev = error.response?.headers?.["x-permission-revision"];

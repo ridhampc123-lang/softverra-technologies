@@ -13,6 +13,7 @@ const api_response_js_1 = require("../utils/api-response.js");
 const api_error_js_1 = require("../utils/api-error.js");
 const cloudinary_js_1 = require("../config/cloudinary.js");
 const user_model_js_1 = require("../models/user.model.js");
+const maintenance_middleware_js_1 = require("../middleware/maintenance.middleware.js");
 const lead_model_js_1 = require("../models/lead.model.js");
 const project_model_js_1 = require("../models/project.model.js");
 const blog_model_js_1 = require("../models/blog.model.js");
@@ -1619,8 +1620,9 @@ exports.getAdminSiteSettings = (0, async_handler_js_1.asyncHandler)(async (_req,
             siteName: "Softverra Technologies",
             tagline: "Innovate. Build. Elevate.",
             contactEmail: "contact@softverra.tech",
-            contactPhone: "+1 (800) 555-0199",
-            address: "San Francisco, CA & London, UK",
+            contactPhone: "+91 9512654319",
+            whatsappMessage: "Hello Softverra Technologies! I would like to inquire about your services.",
+            address: "Ahmedabad, Gujarat, India",
             seoTitle: "Softverra Technologies — Enterprise Digital Engineering & AI Solutions",
             seoDescription: "Deliver world-class software, AI, cloud, and digital solutions for modern businesses.",
             maintenanceMode: false,
@@ -1630,7 +1632,7 @@ exports.getAdminSiteSettings = (0, async_handler_js_1.asyncHandler)(async (_req,
 });
 exports.updateAdminSiteSettings = (0, async_handler_js_1.asyncHandler)(async (req, res) => {
     const { SiteSettings } = await import("../models/site-settings.model.js");
-    const { siteName, tagline, contactEmail, contactPhone, address, socialLinks, seoTitle, seoDescription, maintenanceMode, } = req.body;
+    const { siteName, tagline, contactEmail, contactPhone, whatsappMessage, address, socialLinks, footer, mobileSidebar, seoTitle, seoDescription, maintenanceMode, } = req.body;
     let settings = await SiteSettings.findOne();
     if (!settings) {
         settings = new SiteSettings();
@@ -1643,10 +1645,28 @@ exports.updateAdminSiteSettings = (0, async_handler_js_1.asyncHandler)(async (re
         settings.contactEmail = contactEmail;
     if (contactPhone !== undefined)
         settings.contactPhone = contactPhone;
+    if (whatsappMessage !== undefined)
+        settings.whatsappMessage = whatsappMessage;
     if (address !== undefined)
         settings.address = address;
-    if (socialLinks !== undefined)
-        settings.socialLinks = socialLinks;
+    if (socialLinks !== undefined && typeof socialLinks === "object") {
+        settings.socialLinks = {
+            ...(settings.socialLinks || {}),
+            ...socialLinks,
+        };
+    }
+    if (footer !== undefined && typeof footer === "object") {
+        settings.footer = {
+            ...(settings.footer || {}),
+            ...footer,
+        };
+    }
+    if (mobileSidebar !== undefined && typeof mobileSidebar === "object") {
+        settings.mobileSidebar = {
+            ...(settings.mobileSidebar || {}),
+            ...mobileSidebar,
+        };
+    }
     if (seoTitle !== undefined)
         settings.seoTitle = seoTitle;
     if (seoDescription !== undefined)
@@ -1654,6 +1674,7 @@ exports.updateAdminSiteSettings = (0, async_handler_js_1.asyncHandler)(async (re
     if (maintenanceMode !== undefined)
         settings.maintenanceMode = maintenanceMode;
     await settings.save();
+    (0, maintenance_middleware_js_1.setMaintenanceModeCache)(Boolean(settings.maintenanceMode));
     await audit_log_model_js_1.AuditLog.create({
         userId: req.user?.userId,
         action: "SITE_SETTINGS_UPDATED",

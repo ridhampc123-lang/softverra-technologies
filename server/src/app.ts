@@ -9,6 +9,7 @@ import fs from "fs";
 import { rateLimit } from "express-rate-limit";
 import apiRoutes from "./routes/index.js";
 import { errorHandler } from "./middleware/error.middleware.js";
+import { maintenanceMiddleware } from "./middleware/maintenance.middleware.js";
 import { ApiError } from "./utils/api-error.js";
 import { getAllowedOrigins, isOriginAllowed, isProductionEnv } from "./config/security.config.js";
 
@@ -94,8 +95,8 @@ export function createApp(): Application {
     app.use("/uploads", express.static(fallbackUploadsDir));
   }
 
-  // API Routes
-  app.use("/api/v1", apiRoutes);
+  // API Routes (with zero-latency in-memory maintenance mode enforcement)
+  app.use("/api/v1", maintenanceMiddleware, apiRoutes);
 
   // 404 Handler
   app.use("*", (_req, _res, next) => {

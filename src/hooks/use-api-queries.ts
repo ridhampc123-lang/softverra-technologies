@@ -1,6 +1,6 @@
 "use client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getHomepageData, bookConsultationMeeting, subscribeNewsletter, getPublicBlogs, getPublicBlogBySlug, getPublicPortfolio, getPublicServices, getPublicCaseStudies, getPublicCaseStudyBySlug } from "@/lib/api/public-api";
+import { getHomepageData, bookConsultationMeeting, subscribeNewsletter, getPublicBlogs, getPublicBlogBySlug, getPublicPortfolio, getPublicServices, getPublicCaseStudies, getPublicCaseStudyBySlug, getPublicSiteSettings } from "@/lib/api/public-api";
 import { getEmployeeProjects, getEmployeeTasks, getMyAttendance, checkInEmployee, checkOutEmployee, getMyLeaveRequests, createEmployeeLeaveRequest, getEmployeeTickets, createEmployeeTicket, getEmployeeFiles } from "@/lib/api/employee-api";
 import { getChannelMessages, sendChatMessageApi, getChatChannelsApi, getAssignedTeamMembersApi } from "@/lib/api/chat-api";
 import { 
@@ -174,6 +174,14 @@ export const usePublicServicesQuery = () => {
   return useQuery({
     queryKey: ["publicServices"],
     queryFn: getPublicServices,
+  });
+};
+
+export const usePublicSiteSettingsQuery = () => {
+  return useQuery({
+    queryKey: ["publicSiteSettings"],
+    queryFn: getPublicSiteSettings,
+    staleTime: 5 * 60 * 1000,
   });
 };
 
@@ -1080,6 +1088,7 @@ export const useUpdateAdminSiteSettingsMutation = () => {
     mutationFn: updateAdminSiteSettings,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["adminSiteSettings"] });
+      queryClient.invalidateQueries({ queryKey: ["publicSiteSettings"] });
     },
   });
 };

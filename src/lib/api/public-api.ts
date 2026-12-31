@@ -1,5 +1,48 @@
 import { apiClient } from "./api-client";
 
+export interface PublicSiteSettings {
+  siteName?: string;
+  tagline?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  whatsappMessage?: string;
+  address?: string;
+  socialLinks?: {
+    linkedin?: string;
+    github?: string;
+    twitter?: string;
+    instagram?: string;
+  };
+  footer?: {
+    description?: string;
+    studioBadge?: string;
+    studioSubtext?: string;
+    newsletterTitle?: string;
+    newsletterDescription?: string;
+    brandWatermark?: string;
+    copyrightText?: string;
+  };
+  mobileSidebar?: {
+    eyebrow?: string;
+    title?: string;
+    connectLabel?: string;
+    primaryCtaLabel?: string;
+    primaryCtaHref?: string;
+    secondaryCtaLabel?: string;
+    secondaryCtaHref?: string;
+  };
+  maintenanceMode?: boolean;
+}
+
+export const getPublicSiteSettings = async (): Promise<PublicSiteSettings | null> => {
+  try {
+    const { data } = await apiClient.get("/public/site-settings");
+    return data.data;
+  } catch {
+    return null;
+  }
+};
+
 export const getPublicServices = async () => {
   try {
     const { data } = await apiClient.get("/services");

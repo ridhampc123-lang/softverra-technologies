@@ -6,6 +6,7 @@ import { SmoothScrollProvider } from "@/providers/smooth-scroll-provider";
 import { ToastProvider } from "@/providers/toast-provider";
 import { QueryProvider } from "@/providers/query-provider";
 import { RouteProgress } from "@/components/layout/route-progress";
+import { MaintenanceGate } from "@/components/layout/maintenance-gate";
 import { AuthProvider } from "@/providers/auth-provider";
 import { AccessProvider } from "@/providers/access-provider";
 import React, { Suspense } from "react";
@@ -20,7 +21,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
               <Suspense fallback={null}>
                 <RouteProgress />
               </Suspense>
-              <SmoothScrollProvider>{children}</SmoothScrollProvider>
+              <SmoothScrollProvider>
+                <MaintenanceGate>{children}</MaintenanceGate>
+              </SmoothScrollProvider>
               <ToastProvider />
             </AnimationProvider>
           </ThemeProvider>

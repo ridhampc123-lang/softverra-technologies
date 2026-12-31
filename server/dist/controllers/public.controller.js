@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.subscribeNewsletter = exports.bookMeeting = exports.getPublicPortfolio = exports.getHomepageData = void 0;
+exports.getPublicSiteSettings = exports.subscribeNewsletter = exports.bookMeeting = exports.getPublicPortfolio = exports.getHomepageData = void 0;
 const async_handler_js_1 = require("../utils/async-handler.js");
 const api_response_js_1 = require("../utils/api-response.js");
 const service_model_js_1 = require("../models/service.model.js");
@@ -9,6 +9,7 @@ const testimonial_model_js_1 = require("../models/testimonial.model.js");
 const faq_model_js_1 = require("../models/faq.model.js");
 const meeting_model_js_1 = require("../models/meeting.model.js");
 const subscriber_model_js_1 = require("../models/subscriber.model.js");
+const site_settings_model_js_1 = require("../models/site-settings.model.js");
 exports.getHomepageData = (0, async_handler_js_1.asyncHandler)(async (_req, res) => {
     const [services, portfolio, testimonials, faqs] = await Promise.all([
         service_model_js_1.Service.find({ isActive: true }).limit(6),
@@ -38,4 +39,23 @@ exports.subscribeNewsletter = (0, async_handler_js_1.asyncHandler)(async (req, r
     const { email } = req.body;
     const subscriber = await subscriber_model_js_1.Subscriber.findOneAndUpdate({ email }, { isSubscribed: true, subscribedAt: new Date() }, { upsert: true, new: true });
     return res.status(200).json(new api_response_js_1.ApiResponse(200, subscriber, "Successfully subscribed to Softverra Insights newsletter"));
+});
+exports.getPublicSiteSettings = (0, async_handler_js_1.asyncHandler)(async (_req, res) => {
+    let settings = await site_settings_model_js_1.SiteSettings.findOne();
+    if (!settings) {
+        settings = await site_settings_model_js_1.SiteSettings.create({});
+    }
+    const publicPayload = {
+        siteName: settings.siteName,
+        tagline: settings.tagline,
+        contactEmail: settings.contactEmail,
+        contactPhone: settings.contactPhone,
+        whatsappMessage: settings.whatsappMessage,
+        address: settings.address,
+        socialLinks: settings.socialLinks || {},
+        footer: settings.footer || {},
+        mobileSidebar: settings.mobileSidebar || {},
+        maintenanceMode: Boolean(settings.maintenanceMode),
+    };
+    return res.status(200).json(new api_response_js_1.ApiResponse(200, publicPayload, "Public site settings retrieved successfully"));
 });

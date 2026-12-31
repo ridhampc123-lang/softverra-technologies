@@ -1,6 +1,12 @@
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
-import { getHomepageData, bookMeeting, subscribeNewsletter, getPublicPortfolio } from "../controllers/public.controller.js";
+import {
+  getHomepageData,
+  bookMeeting,
+  subscribeNewsletter,
+  getPublicPortfolio,
+  getPublicSiteSettings,
+} from "../controllers/public.controller.js";
 import { getPublicPricing, getPublicCurrencies } from "../controllers/pricing.controller.js";
 import { getPublicCaseStudies, getPublicCaseStudyBySlug } from "../controllers/case-study.controller.js";
 import {
@@ -11,8 +17,16 @@ import {
 import { recruitmentUploadMiddleware } from "../helpers/recruitment-storage.helper.js";
 import careerAssistancePublicRoutes from "./career-assistance-public.routes.js";
 import certificatePublicRoutes from "./certificate-public.routes.js";
+import { getMaintenanceModeCached } from "../middleware/maintenance.middleware.js";
 
 const router = Router();
+
+router.get("/maintenance-status", (_req, res) => {
+  return res.status(200).json({
+    success: true,
+    data: { maintenanceMode: getMaintenanceModeCached() },
+  });
+});
 
 const publicApplyFetchLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -35,6 +49,7 @@ const publicApplySubmitLimiter = rateLimit({
 });
 
 router.get("/homepage", getHomepageData);
+router.get("/site-settings", getPublicSiteSettings);
 router.get("/portfolio", getPublicPortfolio);
 router.get("/case-studies", getPublicCaseStudies);
 router.get("/case-studies/:slug", getPublicCaseStudyBySlug);

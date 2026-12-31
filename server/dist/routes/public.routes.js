@@ -12,7 +12,14 @@ const recruitment_controller_js_1 = require("../controllers/recruitment.controll
 const recruitment_storage_helper_js_1 = require("../helpers/recruitment-storage.helper.js");
 const career_assistance_public_routes_js_1 = __importDefault(require("./career-assistance-public.routes.js"));
 const certificate_public_routes_js_1 = __importDefault(require("./certificate-public.routes.js"));
+const maintenance_middleware_js_1 = require("../middleware/maintenance.middleware.js");
 const router = (0, express_1.Router)();
+router.get("/maintenance-status", (_req, res) => {
+    return res.status(200).json({
+        success: true,
+        data: { maintenanceMode: (0, maintenance_middleware_js_1.getMaintenanceModeCached)() },
+    });
+});
 const publicApplyFetchLimiter = (0, express_rate_limit_1.rateLimit)({
     windowMs: 15 * 60 * 1000,
     max: 120,
@@ -32,6 +39,7 @@ const publicApplySubmitLimiter = (0, express_rate_limit_1.rateLimit)({
     },
 });
 router.get("/homepage", public_controller_js_1.getHomepageData);
+router.get("/site-settings", public_controller_js_1.getPublicSiteSettings);
 router.get("/portfolio", public_controller_js_1.getPublicPortfolio);
 router.get("/case-studies", case_study_controller_js_1.getPublicCaseStudies);
 router.get("/case-studies/:slug", case_study_controller_js_1.getPublicCaseStudyBySlug);

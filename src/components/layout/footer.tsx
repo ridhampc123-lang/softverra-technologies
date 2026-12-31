@@ -1,20 +1,66 @@
 "use client"
 
-import React, { useRef, useCallback, useState } from "react"
+import React, { useRef, useCallback, useState, useMemo } from "react"
 import Link from "next/link"
-import { MailIcon, PhoneIcon } from "lucide-react"
+import { ArrowRightIcon, Building2Icon, Code2Icon, GlobeIcon, MailIcon, PhoneIcon } from "lucide-react"
 
 import { navigationConfig } from "@/config/navigation"
 import { siteConfig } from "@/config/site"
+import { usePublicSiteSettingsQuery } from "@/hooks/use-api-queries"
 import { Container } from "@/components/ui/container"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { SiteLogo } from "@/components/layout/site-logo"
+import { TechnodictBadge } from "@/components/layout/technodict-badge"
 
 function Footer() {
   const footerRef = useRef<HTMLElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
   const [isHovered, setIsHovered] = useState(false)
+  const { data: siteSettings } = usePublicSiteSettingsQuery()
+
+  const siteName = siteSettings?.siteName || siteConfig.name
+  const contactEmail = siteSettings?.contactEmail || siteConfig.contactEmail
+  const contactPhone = siteSettings?.contactPhone || siteConfig.contactPhone
+  const address = siteSettings?.address || siteConfig.address
+  const footerDescription =
+    siteSettings?.footer?.description ||
+    "Premium software engineering and design delivery for modern enterprises. Strategy, systems, and execution aligned under one global studio."
+  const studioBadge = siteSettings?.footer?.studioBadge || "Studio"
+  const studioSubtext = siteSettings?.footer?.studioSubtext || "Available worldwide"
+  const newsletterTitle = siteSettings?.footer?.newsletterTitle || "Newsletter"
+  const newsletterDescription =
+    siteSettings?.footer?.newsletterDescription || "Monthly product insights and technical notes."
+  const brandWatermark = siteSettings?.footer?.brandWatermark || siteConfig.shortName
+  const copyrightText = siteSettings?.footer?.copyrightText || "All rights reserved."
+
+  const socialLinks = useMemo(() => {
+    const links = [
+      {
+        label: "LinkedIn",
+        href: siteSettings?.socialLinks?.linkedin || "https://www.linkedin.com",
+        icon: Building2Icon,
+      },
+      {
+        label: "X",
+        href: siteSettings?.socialLinks?.twitter || "https://x.com",
+        icon: ArrowRightIcon,
+      },
+      {
+        label: "GitHub",
+        href: siteSettings?.socialLinks?.github || "https://github.com",
+        icon: Code2Icon,
+      },
+    ]
+    if (siteSettings?.socialLinks?.instagram) {
+      links.push({
+        label: "Instagram",
+        href: siteSettings.socialLinks.instagram,
+        icon: GlobeIcon,
+      })
+    }
+    return links.filter((item) => Boolean(item.href?.trim()))
+  }, [siteSettings])
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLElement>) => {
     if (!textRef.current || !footerRef.current) return
@@ -49,31 +95,31 @@ function Footer() {
 
       <Container className="relative z-10 grid gap-8 pt-8 pb-6 lg:grid-cols-[1.1fr_1fr] lg:pt-10 lg:pb-8">
         <div className="space-y-5">
-          <div className="space-y-2">
+          <div className="space-y-3">
             <SiteLogo tone="inverse" />
             <p className="max-w-xl text-sm leading-6 text-slate-300">
-              Premium software engineering and design delivery for modern enterprises.
-              Strategy, systems, and execution aligned under one global studio.
+              {footerDescription}
             </p>
+            <TechnodictBadge className="border-slate-800 bg-white/5 dark:bg-white/5 text-slate-300" />
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
-            <a href={`mailto:${siteConfig.contactEmail}`} className="rounded-2xl border border-slate-800 bg-white/5 p-3.5 text-sm text-slate-200 transition-all hover:-translate-y-0.5 hover:bg-white/10 hover:border-blue-500/50">
+            <a href={`mailto:${contactEmail}`} className="rounded-2xl border border-slate-800 bg-white/5 p-3.5 text-sm text-slate-200 transition-all hover:-translate-y-0.5 hover:bg-white/10 hover:border-blue-500/50">
               <MailIcon className="mb-1.5 size-4 text-blue-400" aria-hidden="true" />
               <span className="block font-medium text-white">Email</span>
-              <span className="block text-slate-400 text-xs mt-0.5 break-all">{siteConfig.contactEmail}</span>
+              <span className="block text-slate-400 text-xs mt-0.5 break-all">{contactEmail}</span>
             </a>
-            <a href={`tel:${siteConfig.contactPhone.replace(/[^\d+]/g, "")}`} className="rounded-2xl border border-slate-800 bg-white/5 p-3.5 text-sm text-slate-200 transition-all hover:-translate-y-0.5 hover:bg-white/10 hover:border-blue-500/50">
+            <a href={`tel:${contactPhone.replace(/[^\d+]/g, "")}`} className="rounded-2xl border border-slate-800 bg-white/5 p-3.5 text-sm text-slate-200 transition-all hover:-translate-y-0.5 hover:bg-white/10 hover:border-blue-500/50">
               <PhoneIcon className="mb-1.5 size-4 text-blue-400" aria-hidden="true" />
               <span className="block font-medium text-white">Phone</span>
-              <span className="block text-slate-400 text-xs mt-0.5">{siteConfig.contactPhone}</span>
+              <span className="block text-slate-400 text-xs mt-0.5">{contactPhone}</span>
             </a>
             <div className="rounded-2xl border border-slate-800 bg-white/5 p-3.5 text-sm text-slate-200">
               <span className="mb-1.5 inline-flex items-center rounded-full border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-blue-400">
-                Studio
+                {studioBadge}
               </span>
-              <span className="block font-medium text-white">{siteConfig.address}</span>
-              <span className="block text-slate-400 text-xs mt-0.5">Available worldwide</span>
+              <span className="block font-medium text-white">{address}</span>
+              <span className="block text-slate-400 text-xs mt-0.5">{studioSubtext}</span>
             </div>
           </div>
 
@@ -82,8 +128,8 @@ function Footer() {
             onSubmit={(event) => event.preventDefault()}
           >
             <div className="space-y-0.5">
-              <p className="text-sm font-semibold text-white">Newsletter</p>
-              <p className="text-xs text-slate-400">Monthly product insights and technical notes.</p>
+              <p className="text-sm font-semibold text-white">{newsletterTitle}</p>
+              <p className="text-xs text-slate-400">{newsletterDescription}</p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Input
@@ -118,7 +164,7 @@ function Footer() {
           <div className="sm:col-span-2 xl:col-span-4 border-t border-slate-900/60 pt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Social Media</p>
             <div className="flex flex-wrap items-center gap-3">
-              {navigationConfig.socialLinks.map((item) => {
+              {socialLinks.map((item) => {
                 const Icon = item.icon
                 return (
                   <a
@@ -140,7 +186,7 @@ function Footer() {
 
       <div className="relative border-t border-slate-900 bg-slate-950/80">
         <Container className="flex flex-col gap-3 py-3 text-xs text-slate-400 md:flex-row md:items-center md:justify-between">
-          <p>© {new Date().getFullYear()} {siteConfig.name}. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {siteName}. {copyrightText}</p>
           <div className="flex flex-wrap items-center gap-6">
             <Link href="/privacy-policy" className="transition-colors hover:text-white">Privacy Policy</Link>
             <Link href="/terms" className="transition-colors hover:text-white">Terms & Conditions</Link>
@@ -162,7 +208,7 @@ function Footer() {
         <span
           className="textured-mask-heading font-heading font-black tracking-[-0.04em] leading-[0.75] block text-center w-full max-w-full text-[17.5vw] sm:text-[16.8vw] md:text-[16.2vw] lg:text-[15.8vw] xl:text-[15.2vw] pointer-events-none -mb-[1.8vw] sm:-mb-[1.4vw] translate-y-[1%]"
         >
-          Softverra
+          {brandWatermark}
         </span>
       </div>
     </footer>

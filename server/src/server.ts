@@ -11,6 +11,7 @@ import { connectDB } from "./config/db.js";
 import { initSocketIO } from "./socket/index.js";
 import { seedDatabase } from "./seed/seed.js";
 import { syncPermissionRegistryToDB } from "./registry/permission-registry.js";
+import { syncMaintenanceModeFromDB } from "./middleware/maintenance.middleware.js";
 
 const PORT = process.env.PORT || 5000;
 const httpServer = createServer(app);
@@ -21,6 +22,7 @@ initSocketIO(httpServer);
 // Connect to Database & Start Listener
 connectDB().then(async () => {
   await syncPermissionRegistryToDB();
+  await syncMaintenanceModeFromDB();
   await seedDatabase();
   httpServer.listen(PORT, () => {
     console.log(`[Server] Softverra API Engine running on http://localhost:${PORT}`);

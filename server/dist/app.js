@@ -16,6 +16,7 @@ const fs_1 = __importDefault(require("fs"));
 const express_rate_limit_1 = require("express-rate-limit");
 const index_js_1 = __importDefault(require("./routes/index.js"));
 const error_middleware_js_1 = require("./middleware/error.middleware.js");
+const maintenance_middleware_js_1 = require("./middleware/maintenance.middleware.js");
 const api_error_js_1 = require("./utils/api-error.js");
 const security_config_js_1 = require("./config/security.config.js");
 function createApp() {
@@ -81,8 +82,8 @@ function createApp() {
     if (fallbackUploadsDir !== uploadsDir && fs_1.default.existsSync(fallbackUploadsDir)) {
         app.use("/uploads", express_1.default.static(fallbackUploadsDir));
     }
-    // API Routes
-    app.use("/api/v1", index_js_1.default);
+    // API Routes (with zero-latency in-memory maintenance mode enforcement)
+    app.use("/api/v1", maintenance_middleware_js_1.maintenanceMiddleware, index_js_1.default);
     // 404 Handler
     app.use("*", (_req, _res, next) => {
         next(new api_error_js_1.ApiError(404, "Requested API route not found"));
