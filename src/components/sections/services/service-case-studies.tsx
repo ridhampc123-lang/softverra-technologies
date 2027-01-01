@@ -5,13 +5,17 @@ import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { Briefcase, ArrowRight, ExternalLink } from "lucide-react";
 import { usePublicCaseStudiesQuery } from "@/hooks/use-api-queries";
+import { mergeCaseStudies, staticCaseStudies } from "@/data/case-studies";
 
 export function ServiceCaseStudies() {
   const { data: dbCaseStudies, isLoading } = usePublicCaseStudiesQuery();
 
-  const caseStudies = Array.isArray(dbCaseStudies) ? dbCaseStudies : [];
+  const caseStudies =
+    Array.isArray(dbCaseStudies) && dbCaseStudies.length > 0
+      ? mergeCaseStudies(dbCaseStudies)
+      : staticCaseStudies;
 
-  if (isLoading) {
+  if (isLoading && !caseStudies.length) {
     return (
       <section className="py-12 sm:py-16 bg-background text-foreground relative border-t border-slate-200/60 dark:border-slate-800/60">
         <Container size="2xl">

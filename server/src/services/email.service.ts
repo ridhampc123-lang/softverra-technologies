@@ -397,7 +397,7 @@ export const sendCareerAssistanceConfirmationEmail = async ({
         </ol>
         <p style="font-size: 13px; color: #64748b; line-height: 1.5; margin: 0;">
           Note: This program provides career assessment and personalized guidance and does not guarantee job placement or interview selection.
-          For questions, write to <a href="mailto:contact@softverra.tech" style="color: #2563eb;">contact@softverra.tech</a> or call +91 9213612847.
+          For questions, write to <a href="mailto:softverra.tech@gmail.com" style="color: #2563eb;">softverra.tech@gmail.com</a> or call +91 9512654319.
         </p>
       </div>
       <div style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 16px 32px; text-align: center; font-size: 12px; color: #94a3b8;">
@@ -444,7 +444,7 @@ export const sendCareerAssistanceCandidateEmail = async ({
         <p style="font-size: 13px; color: #64748b; margin: 0;">
           Regards,<br/>
           <strong>${senderName.replace(/[<>]/g, "")}</strong><br/>
-          Softverra Technologies · contact@softverra.tech · +91 9213612847
+          Softverra Technologies · softverra.tech@gmail.com · +91 9512654319
         </p>
       </div>
     </div>

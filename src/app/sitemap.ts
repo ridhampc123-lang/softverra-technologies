@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
-import { getAllServiceSlugs } from "@/data/services-data";
+import { servicesData } from "@/data/services-data";
 import { blogPosts } from "@/data/blog";
+import { staticCaseStudies } from "@/data/case-studies";
 
 const STATIC_LAST_MODIFIED = new Date("2026-12-30T00:00:00.000Z");
 
@@ -70,10 +71,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route.priority,
   }));
 
-  const serviceSlugs = getAllServiceSlugs();
-  for (const slug of serviceSlugs) {
+  for (const service of servicesData) {
     entries.push({
-      url: `${siteConfig.url}/services/${slug}`,
+      url: `${siteConfig.url}/services/${service.slug}`,
       lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: "monthly",
       priority: 0.85,
@@ -108,13 +108,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  for (const cs of dbCaseStudies) {
+  const seenCaseStudySlugs = new Set<string>();
+  for (const cs of staticCaseStudies) {
+    seenCaseStudySlugs.add(cs.slug);
+    const parsedDate = cs.updatedAt || cs.publishedAt;
     entries.push({
       url: `${siteConfig.url}/case-studies/${cs.slug}`,
-      lastModified: cs.updatedAt ? new Date(cs.updatedAt) : STATIC_LAST_MODIFIED,
+      lastModified: parsedDate ? new Date(parsedDate) : STATIC_LAST_MODIFIED,
       changeFrequency: "monthly",
       priority: 0.75,
     });
+  }
+
+  for (const cs of dbCaseStudies) {
+    if (!seenCaseStudySlugs.has(cs.slug)) {
+      entries.push({
+        url: `${siteConfig.url}/case-studies/${cs.slug}`,
+        lastModified: cs.updatedAt ? new Date(cs.updatedAt) : STATIC_LAST_MODIFIED,
+        changeFrequency: "monthly",
+        priority: 0.75,
+      });
+    }
   }
 
   return entries;

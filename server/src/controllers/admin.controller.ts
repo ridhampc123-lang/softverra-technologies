@@ -1902,7 +1902,7 @@ export const getAdminSiteSettings = asyncHandler(async (_req: Request, res: Resp
     settings = await SiteSettings.create({
       siteName: "Softverra Technologies",
       tagline: "Innovate. Build. Elevate.",
-      contactEmail: "contact@softverra.tech",
+      contactEmail: "softverra.tech@gmail.com",
       contactPhone: "+91 9512654319",
       whatsappMessage: "Hello Softverra Technologies! I would like to inquire about your services.",
       address: "Ahmedabad, Gujarat, India",

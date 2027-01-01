@@ -227,7 +227,7 @@ export const navigationConfig = {
     { label: "GitHub", href: "https://github.com", icon: Code2Icon },
   ] satisfies SocialLink[],
   contact: {
-    email: "contact@softverra.tech",
+    email: "softverra.tech@gmail.com",
     phone: "+91 9512654319",
     address: "Global delivery studio",
   },

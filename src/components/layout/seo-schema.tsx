@@ -16,6 +16,14 @@ const organizationSchema = {
   },
   areaServed: [
     {
+      "@type": "City",
+      name: "Ahmedabad",
+    },
+    {
+      "@type": "State",
+      name: "Gujarat",
+    },
+    {
       "@type": "Country",
       name: "India",
     },

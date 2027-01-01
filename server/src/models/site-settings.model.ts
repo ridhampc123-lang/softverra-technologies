@@ -41,7 +41,7 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
   {
     siteName: { type: String, default: "Softverra Technologies" },
     tagline: { type: String, default: "Innovate. Build. Elevate." },
-    contactEmail: { type: String, default: "contact@softverra.tech" },
+    contactEmail: { type: String, default: "softverra.tech@gmail.com" },
     contactPhone: { type: String, default: "+91 9512654319" },
     whatsappMessage: {
       type: String,

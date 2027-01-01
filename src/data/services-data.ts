@@ -293,7 +293,7 @@ export const servicesData: Service[] = [
   {
     id: "enterprise-software",
     slug: "enterprise-software",
-    aliases: ["custom-software"],
+    aliases: ["custom-software", "custom-software-development"],
     name: "Enterprise Software & Legacy Modernization",
     tagline: "Bespoke Enterprise Systems Replacing Technical Debt with Modern Agility",
     description: "Designing high-availability enterprise applications, custom middleware, and legacy modernization solutions engineered to support complex operational requirements.",
@@ -784,7 +784,7 @@ export const servicesData: Service[] = [
   {
     id: "crm",
     slug: "crm",
-    aliases: ["crm-development", "sales-automation"],
+    aliases: ["crm-development", "crm-erp-development", "sales-automation"],
     name: "Custom CRM Development & Integration",
     tagline: "Tailored Customer Relationship Management Systems Engineered to Close More Deals",
     description: "Engineering custom CRM platforms, lead scoring algorithms, automated pipelines, and deep integrations with HubSpot, Salesforce, and custom database backends.",
@@ -1130,6 +1130,132 @@ export const servicesData: Service[] = [
       { question: "Can unused maintenance hours rollover to the next month?", answer: "Yes! A portion of unused monthly engineering retainer hours can be rolled over or applied toward minor feature requests, UI enhancements, or performance tuning." }
     ],
     relatedSlugs: ["cloud-devops", "web-development", "enterprise-software", "mobile-development"]
+  },
+  {
+    id: "cybersecurity-audits",
+    slug: "cybersecurity-audits",
+    aliases: ["cybersecurity", "security-audits"],
+    name: "Cybersecurity, VAPT & Application Hardening",
+    tagline: "Zero-Trust Security Audits, API Hardening & Compliance Readiness",
+    description: "Securing web applications, APIs, cloud infrastructure, and authentication pipelines against OWASP Top 10 threats, privilege escalation, and data leaks.",
+    category: "enterprise",
+    iconName: "ShieldCheck",
+    badge: "Security First",
+    featured: false,
+    stats: [
+      { label: "OWASP Coverage", value: "100%" },
+      { label: "Auth & RBAC Hardening", value: "Zero-Trust" },
+      { label: "Audit Turnaround", value: "5–10 Days" },
+      { label: "Critical Vulnerability Fix", value: "< 24h" },
+    ],
+    overview: "Modern web and SaaS applications handle sensitive customer, payment, and business data. Softverra Technologies performs comprehensive security audits, role-based access control (RBAC) verification, API rate-limiting, and infrastructure hardening so your platform stays resilient against real-world attacks.",
+    businessChallenges: [
+      { title: "Broken Access Control & IDOR Risks", description: "Weak API authorization checks allow authenticated users to access or modify other tenants' records." },
+      { title: "Insecure Payment & Webhook Handling", description: "Missing signature verification or replay protection exposes checkout flows to tampering." },
+      { title: "Exposed Secrets & Misconfigured Cloud", description: "Leaked environment variables, permissive CORS policies, or public storage buckets risk data breaches." }
+    ],
+    ourSolution: [
+      { title: "Full-Stack Security & RBAC Audit", description: "Line-by-line review of authentication, JWT/cookie handling, middleware guards, and database queries." },
+      { title: "OWASP Top 10 & API Penetration Testing", description: "Testing endpoints for injection, XSS, CSRF, SSRF, rate-limit bypass, and file-upload vulnerabilities." },
+      { title: "Remediation & Hardening Sprint", description: "We don't just hand over a PDF—our engineers patch vulnerabilities, add security headers, and verify fixes." }
+    ],
+    features: [
+      { title: "RBAC & Tenant Isolation Review", description: "Strict verification of admin, staff, and client permission boundaries.", iconName: "Lock" },
+      { title: "JWT, Session & Cookie Hardening", description: "HTTP-only cookie flags, token rotation, and brute-force protection.", iconName: "KeyRound" },
+      { title: "Payment & Webhook Verification", description: "Cryptographic HMAC verification and idempotency checks for Razorpay/Stripe.", iconName: "ShieldCheck" },
+      { title: "Security Headers & CSP", description: "Strict Content-Security-Policy, HSTS, and CORS configuration.", iconName: "Globe" }
+    ],
+    technologies: [
+      { category: "Application Security", items: ["OWASP Top 10", "Helmet", "Zod Validation", "Rate Limiting", "CSP / HSTS"] },
+      { category: "Auth & Secrets", items: ["JWT Rotation", "HTTP-Only Cookies", "RBAC Middleware", "Secret Scanning"] },
+      { category: "Monitoring & Testing", items: ["Audit Logging", "Sentry", "Automated Security Tests"] }
+    ],
+    deliverables: [
+      "Detailed Vulnerability Assessment & Severity Report",
+      "Patched authentication, RBAC, and API validation code",
+      "Hardened HTTP security headers, CORS, and rate-limiting rules",
+      "Post-remediation verification checklist"
+    ],
+    estimatedTimeline: "1 – 3 Weeks",
+    benefits: [
+      { title: "Enterprise Buyer Confidence", description: "Pass vendor security questionnaires and protect customer trust.", metric: "Audit Ready" },
+      { title: "Zero-Downtime Remediation", description: "Patch critical security gaps without disrupting active users.", metric: "100% Verified" }
+    ],
+    developmentProcess: [
+      { step: 1, title: "Threat Modeling & Code Review", description: "Mapping attack surfaces across frontend, APIs, databases, and cloud storage.", duration: "Days 1 - 3" },
+      { step: 2, title: "Vulnerability Testing & Reporting", description: "Executing OWASP, RBAC, and payment-flow security tests.", duration: "Days 4 - 6" },
+      { step: 3, title: "Hardening & Re-Verification", description: "Implementing patches, security headers, and verifying every fix.", duration: "Days 7 - 10" }
+    ],
+    targetIndustries: ["SaaS & Cloud Software", "FinTech & Payments", "EdTech & Portals", "Healthcare", "E-Commerce"],
+    caseStudies: [],
+    faqs: [
+      { question: "Do you only report vulnerabilities or also fix them?", answer: "We do both. Unlike generic audit agencies that only hand you a report, our engineers can directly implement the patches, RBAC guards, and security headers in your codebase." },
+      { question: "Can you audit an existing Next.js or Node.js application?", answer: "Yes, we specialize in auditing Next.js, React, Node.js/Express, MongoDB, and PostgreSQL production applications." }
+    ],
+    relatedSlugs: ["enterprise-software", "cloud-devops", "api-development", "maintenance-support"]
+  },
+  {
+    id: "data-engineering-analytics",
+    slug: "data-engineering-analytics",
+    aliases: ["data-analytics", "bi-dashboards"],
+    name: "Data Engineering, BI Dashboards & Analytics",
+    tagline: "Turn Scattered Business Data Into Real-Time Executive Decisions",
+    description: "Designing automated ETL data pipelines, executive analytics dashboards, and custom reporting systems that unify CRM, sales, finance, and product telemetry.",
+    category: "ai",
+    iconName: "BarChart3",
+    badge: "Data Driven",
+    featured: false,
+    stats: [
+      { label: "Reporting Speedup", value: "10x Faster" },
+      { label: "Manual Excel Work", value: "-85%" },
+      { label: "Data Freshness", value: "Real-Time" },
+      { label: "Export Formats", value: "CSV / PDF" },
+    ],
+    overview: "Growing businesses often have valuable operational data trapped across spreadsheets, payment gateways, CRMs, and application databases. Softverra Technologies builds unified data pipelines and interactive executive dashboards so leadership teams can monitor revenue, conversion funnels, and operational KPIs in real time.",
+    businessChallenges: [
+      { title: "Manual Weekly Spreadsheet Reporting", description: "Teams waste hours exporting CSVs and merging spreadsheets manually every week." },
+      { title: "Disconnected Metrics Across Tools", description: "Sales, payments, and support data live in silos with no single source of truth." },
+      { title: "Slow Queries on Large Datasets", description: "Unindexed reporting queries slow down production databases during business hours." }
+    ],
+    ourSolution: [
+      { title: "Automated ETL & Aggregation Pipelines", description: "Clean, scheduled or event-driven pipelines that sync and normalize operational data." },
+      { title: "Custom Executive BI Dashboards", description: "Interactive Next.js dashboards with role-based KPIs, date filters, and one-click CSV/PDF exports." },
+      { title: "Optimized Database Indexing & Caching", description: "Read-optimized aggregations and Redis caching keep analytics fast without impacting production." }
+    ],
+    features: [
+      { title: "Real-Time KPI Dashboards", description: "Live revenue, lead conversion, cohort, and operational health metrics.", iconName: "BarChart3" },
+      { title: "Automated CSV & PDF Reports", description: "Scheduled or on-demand executive reports ready for leadership review.", iconName: "FileText" },
+      { title: "Multi-Source Data Sync", description: "Unify Razorpay transactions, CRM leads, and app telemetry in one view.", iconName: "Database" },
+      { title: "Role-Scoped Data Access", description: "Control which departments and executives see financial or operational metrics.", iconName: "ShieldCheck" }
+    ],
+    technologies: [
+      { category: "Visualization", items: ["Next.js", "Recharts", "Tailwind CSS", "TanStack Table"] },
+      { category: "Data & Pipelines", items: ["PostgreSQL", "MongoDB Aggregation", "Redis", "Node.js Workers"] },
+      { category: "Integrations", items: ["Razorpay API", "CRM Webhooks", "CSV / PDF Generators"] }
+    ],
+    deliverables: [
+      "Custom interactive analytics & executive dashboard",
+      "Automated data aggregation and indexing layer",
+      "One-click CSV/PDF reporting exports",
+      "Documentation for adding future KPIs and data sources"
+    ],
+    estimatedTimeline: "3 – 6 Weeks",
+    benefits: [
+      { title: "Instant Executive Visibility", description: "See revenue, pipeline, and team performance in seconds instead of waiting for weekly reports.", metric: "Real-Time KPIs" },
+      { title: "Zero Manual Reconciliation", description: "Eliminate copy-paste errors across finance and operations spreadsheets.", metric: "85% Time Saved" }
+    ],
+    developmentProcess: [
+      { step: 1, title: "KPI & Data Source Mapping", description: "Defining exact business metrics, data sources, and user roles.", duration: "Week 1" },
+      { step: 2, title: "Pipeline & Query Engineering", description: "Building aggregation pipelines, indexes, and caching layers.", duration: "Week 2 - 3" },
+      { step: 3, title: "Dashboard UI & Export Launch", description: "Delivering interactive charts, filters, and automated exports.", duration: "Week 4 - 5" }
+    ],
+    targetIndustries: ["SaaS & Technology", "E-Commerce & Retail", "FinTech", "EdTech", "B2B Services"],
+    caseStudies: [],
+    faqs: [
+      { question: "Can you integrate our existing Razorpay and CRM data into one dashboard?", answer: "Yes, we can connect payment gateways, internal databases, and external webhooks into a single unified analytics portal." },
+      { question: "Will analytics dashboards slow down our main application?", answer: "No. We use optimized database aggregations, indexing, and caching strategies so reporting stays fast without hurting live user traffic." }
+    ],
+    relatedSlugs: ["ai-solutions", "crm", "erp", "enterprise-software"]
   }
 ];
 

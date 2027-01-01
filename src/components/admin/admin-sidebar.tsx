@@ -206,7 +206,7 @@ export function AdminSidebar() {
           {!isCollapsed && (
             <div className="truncate">
               <div className="text-xs font-bold text-white truncate">Super Admin</div>
-              <div className="text-[10px] text-slate-400 truncate">contact@softverra.tech</div>
+              <div className="text-[10px] text-slate-400 truncate">softverra.tech@gmail.com</div>
             </div>
           )}
         </div>

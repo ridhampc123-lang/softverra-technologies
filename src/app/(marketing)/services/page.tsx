@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { buildPageMetadata } from "@/config/seo";
+import { buildPageMetadata, absoluteUrl } from "@/config/seo";
 import { ServicesHero } from "@/components/sections/services/services-hero";
 import { ServicesCategories } from "@/components/sections/services/services-categories";
 import { DetailedServicesOverview } from "@/components/sections/services/detailed-services-overview";
@@ -35,16 +35,16 @@ export default function ServicesPage() {
     "@type": "ItemList",
     "name": "Softverra Technologies Enterprise Services",
     "description": "Full-spectrum digital product delivery including Web, Mobile, AI, Cloud, SaaS, UI/UX, and Enterprise Systems.",
-    "url": "https://softverra.tech/services",
+    "url": absoluteUrl("/services"),
     "itemListElement": [
-      { "@type": "SiteNavigationElement", "position": 1, "name": "Web Development", "url": "https://softverra.tech/services/web-development" },
-      { "@type": "SiteNavigationElement", "position": 2, "name": "Mobile App Development", "url": "https://softverra.tech/services/mobile-development" },
-      { "@type": "SiteNavigationElement", "position": 3, "name": "AI Solutions & Neural Engineering", "url": "https://softverra.tech/services/ai-solutions" },
-      { "@type": "SiteNavigationElement", "position": 4, "name": "SaaS Product Development", "url": "https://softverra.tech/services/saas-development" },
-      { "@type": "SiteNavigationElement", "position": 5, "name": "Enterprise Software Modernization", "url": "https://softverra.tech/services/enterprise-software" },
-      { "@type": "SiteNavigationElement", "position": 6, "name": "Cloud Architecture & DevOps", "url": "https://softverra.tech/services/cloud-devops" },
-      { "@type": "SiteNavigationElement", "position": 7, "name": "UI/UX Design & Design Systems", "url": "https://softverra.tech/services/ui-ux" },
-      { "@type": "SiteNavigationElement", "position": 8, "name": "Digital Marketing & Growth", "url": "https://softverra.tech/services/digital-marketing" }
+      { "@type": "SiteNavigationElement", "position": 1, "name": "Web Development", "url": absoluteUrl("/services/web-development") },
+      { "@type": "SiteNavigationElement", "position": 2, "name": "Mobile App Development", "url": absoluteUrl("/services/mobile-development") },
+      { "@type": "SiteNavigationElement", "position": 3, "name": "AI Solutions & Neural Engineering", "url": absoluteUrl("/services/ai-solutions") },
+      { "@type": "SiteNavigationElement", "position": 4, "name": "SaaS Product Development", "url": absoluteUrl("/services/saas-development") },
+      { "@type": "SiteNavigationElement", "position": 5, "name": "Enterprise Software Modernization", "url": absoluteUrl("/services/enterprise-software") },
+      { "@type": "SiteNavigationElement", "position": 6, "name": "Cloud Architecture & DevOps", "url": absoluteUrl("/services/cloud-devops") },
+      { "@type": "SiteNavigationElement", "position": 7, "name": "UI/UX Design & Design Systems", "url": absoluteUrl("/services/ui-ux") },
+      { "@type": "SiteNavigationElement", "position": 8, "name": "Digital Marketing & Growth", "url": absoluteUrl("/services/digital-marketing") }
     ]
   };
 

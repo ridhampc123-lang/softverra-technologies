@@ -766,7 +766,7 @@ export function CareerAssistanceRegistrationFlow() {
               type: "failed",
               message: getCareerAssistanceErrorMessage(
                 verifyErr,
-                "Payment verification failed. Please retry or contact contact@softverra.tech."
+                "Payment verification failed. Please retry or contact softverra.tech@gmail.com."
               ),
             });
           } finally {

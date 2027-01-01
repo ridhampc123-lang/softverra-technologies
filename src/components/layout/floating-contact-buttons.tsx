@@ -169,17 +169,18 @@ function FloatingContactButtons() {
           setOpenForm(true)
         }}
         aria-label="Apply for Internship"
-        className="fixed right-0 top-1/2 -translate-y-1/2 z-[65] flex flex-col items-center justify-center gap-2 py-4 px-2.5 rounded-l-xl bg-gradient-to-b from-blue-600 via-indigo-600 to-violet-600 text-white shadow-[0_8px_30px_rgba(37,99,235,0.45)] hover:from-blue-500 hover:via-indigo-500 hover:to-violet-500 hover:pr-3.5 transition-all duration-200 border-y border-l border-white/25 cursor-pointer group"
+        className="fixed right-0 top-1/2 -translate-y-1/2 z-[65] flex flex-col items-center justify-center gap-1 sm:gap-1.5 py-2 px-1.5 sm:py-3 sm:px-2 rounded-l-lg sm:rounded-l-xl bg-gradient-to-b from-blue-600 via-indigo-600 to-violet-600 text-white shadow-[0_6px_20px_rgba(37,99,235,0.4)] hover:from-blue-500 hover:via-indigo-500 hover:to-violet-500 hover:pr-2 sm:hover:pr-2.5 transition-all duration-200 border-y border-l border-white/25 cursor-pointer group"
         style={{ writingMode: "vertical-rl", textOrientation: "mixed" }}
       >
-        <span className="relative flex h-2 w-2">
+        <span className="relative flex h-1.5 w-1.5 sm:h-2 sm:w-2">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-300 opacity-85" />
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400" />
+          <span className="relative inline-flex rounded-full h-1.5 w-1.5 sm:h-2 sm:w-2 bg-amber-400" />
         </span>
-        <span className="text-[11px] font-extrabold uppercase tracking-widest rotate-180 select-none flex items-center gap-1.5">
-          Apply for Internship
+        <span className="text-[9px] sm:text-[10px] font-bold sm:font-extrabold uppercase tracking-wider sm:tracking-widest rotate-180 select-none flex items-center gap-1">
+          <span className="sm:hidden">Internship</span>
+          <span className="hidden sm:inline">Apply for Internship</span>
         </span>
-        <GraduationCap className="w-4 h-4 rotate-90 shrink-0 text-amber-300" aria-hidden="true" />
+        <GraduationCap className="w-3 h-3 sm:w-3.5 sm:h-3.5 rotate-90 shrink-0 text-amber-300" aria-hidden="true" />
       </button>
 
       {/* Existing 3 Floating Contact Icons */}

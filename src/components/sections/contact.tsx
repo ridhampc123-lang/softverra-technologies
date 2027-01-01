@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { Container } from "@/components/ui/container";
+import { siteConfig } from "@/config/site";
 import { SectionTitle } from "@/components/common/section-title";
 import { submitLeadInquiry } from "@/lib/api/public-api";
 import { CelebrationModal } from "@/components/common/celebration-modal";
@@ -24,6 +26,8 @@ import {
   Upload,
   FileText,
   X,
+  MapPin,
+  Clock,
 } from "lucide-react";
 
 type FieldErrors = Partial<
@@ -626,12 +630,23 @@ export function ContactSection({ headingAs = "h2" }: { headingAs?: "h1" | "h2" }
               />
             </div>
 
-            {/* Submit Button */}
-            <div className="pt-4 flex items-center justify-end">
+            {/* Submit Button & Legal Consent */}
+            <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <p className="text-xs text-slate-400 leading-relaxed">
+                By submitting, you agree to our{" "}
+                <Link href="/privacy-policy" className="text-blue-400 hover:underline">
+                  Privacy Policy
+                </Link>{" "}
+                and{" "}
+                <Link href="/terms" className="text-blue-400 hover:underline">
+                  Terms &amp; Conditions
+                </Link>
+                .
+              </p>
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex items-center gap-2.5 px-8 py-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-xl shadow-blue-600/20 hover:shadow-blue-600/30 transition-all duration-300 disabled:opacity-50 group shrink-0"
+                className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-xl shadow-blue-600/20 hover:shadow-blue-600/30 transition-all duration-300 disabled:opacity-50 group shrink-0"
               >
                 {loading ? (
                   <>
@@ -651,6 +666,50 @@ export function ContactSection({ headingAs = "h2" }: { headingAs?: "h1" | "h2" }
               </button>
             </div>
           </form>
+
+          {/* Direct Contact & Registered Info Strip (Payment Gateway & Trust Compliance) */}
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 rounded-2xl border border-slate-800 bg-slate-900/50 p-5 text-xs text-slate-300">
+            <div className="flex items-start gap-2.5">
+              <Mail className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-white">Official Email</p>
+                <a
+                  href={`mailto:${siteConfig.contactEmail}`}
+                  className="text-slate-400 hover:text-blue-400 transition-colors break-all"
+                >
+                  {siteConfig.contactEmail}
+                </a>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <Phone className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-white">Phone / WhatsApp</p>
+                <a
+                  href={`tel:${siteConfig.contactPhone.replace(/\s+/g, "")}`}
+                  className="text-slate-400 hover:text-blue-400 transition-colors"
+                >
+                  {siteConfig.contactPhone}
+                </a>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <MapPin className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-white">Operating Location</p>
+                <p className="text-slate-400">
+                  {siteConfig.name}, {siteConfig.address}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <Clock className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-white">Support Hours</p>
+                <p className="text-slate-400">Mon–Sat, 10 AM – 7 PM IST</p>
+              </div>
+            </div>
+          </div>
         </div>
       </Container>
 
