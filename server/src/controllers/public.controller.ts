@@ -83,6 +83,8 @@ export const getPublicSiteSettings = asyncHandler(async (_req: Request, res: Res
     mobileSidebar: settings.mobileSidebar || {},
     maintenanceMode: Boolean(settings.maintenanceMode),
     showInternshipOfferButton: Boolean(settings.showInternshipOfferButton),
+    showDirectOfferPortalLink: Boolean(settings.showDirectOfferPortalLink),
+    showPostSubmitOfferButton: Boolean(settings.showPostSubmitOfferButton),
   };
 
   return res.status(200).json(

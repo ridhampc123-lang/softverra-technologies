@@ -31,7 +31,12 @@ type ModalFieldErrors = Partial<Record<"fullName" | "email" | "phone" | "resume"
 
 function FloatingContactButtons() {
   const { data: siteSettings } = usePublicSiteSettingsQuery()
-  const showInternshipOfferButton = Boolean(siteSettings?.showInternshipOfferButton)
+  const showDirectOfferPortalLink = Boolean(
+    siteSettings?.showDirectOfferPortalLink ?? siteSettings?.showInternshipOfferButton
+  )
+  const showPostSubmitOfferButton = Boolean(
+    siteSettings?.showPostSubmitOfferButton ?? siteSettings?.showInternshipOfferButton
+  )
   const contactPhone = siteSettings?.contactPhone || navigationConfig.contact.phone
   const contactEmail = siteSettings?.contactEmail || navigationConfig.contact.email
   const whatsappMessage = siteSettings?.whatsappMessage || siteConfig.whatsappMessage
@@ -244,7 +249,7 @@ function FloatingContactButtons() {
                     Thank you for applying. Our mentorship team will contact you via WhatsApp/Email shortly.
                   </p>
                   <div className="flex items-center justify-center gap-3 pt-2">
-                    {showInternshipOfferButton && (
+                    {showPostSubmitOfferButton && (
                       <Link
                         href="/internship-apply"
                         onClick={() => setOpenForm(false)}
@@ -415,8 +420,8 @@ function FloatingContactButtons() {
                     />
                   </div>
 
-                  <div className={cn("flex flex-wrap items-center gap-3 pt-2", showInternshipOfferButton ? "justify-between" : "justify-end")}>
-                    {showInternshipOfferButton && (
+                  <div className={cn("flex flex-wrap items-center gap-3 pt-2", showDirectOfferPortalLink ? "justify-between" : "justify-end")}>
+                    {showDirectOfferPortalLink && (
                       <Link
                         href="/internship-apply"
                         onClick={() => setOpenForm(false)}
@@ -459,8 +464,8 @@ function FloatingContactButtons() {
         onClose={() => setSuccess(false)}
         title="Application Submitted Successfully!"
         subtitle="Thank you for applying to Softverra! Our mentorship & hiring team will reach out to you via WhatsApp & Email within 24 hours."
-        ctaHref={showInternshipOfferButton ? "/internship-apply" : undefined}
-        ctaLabel={showInternshipOfferButton ? "Get Instant Offer Letter" : undefined}
+        ctaHref={showPostSubmitOfferButton ? "/internship-apply" : undefined}
+        ctaLabel={showPostSubmitOfferButton ? "Get Instant Offer Letter" : undefined}
       />
     </>
   )

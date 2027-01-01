@@ -33,6 +33,8 @@ export interface PublicSiteSettings {
   };
   maintenanceMode?: boolean;
   showInternshipOfferButton?: boolean;
+  showDirectOfferPortalLink?: boolean;
+  showPostSubmitOfferButton?: boolean;
 }
 
 export const getPublicSiteSettings = async (): Promise<PublicSiteSettings | null> => {

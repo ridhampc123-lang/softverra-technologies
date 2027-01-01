@@ -35,6 +35,8 @@ export interface ISiteSettings extends Document {
   seoDescription: string;
   maintenanceMode: boolean;
   showInternshipOfferButton: boolean;
+  showDirectOfferPortalLink: boolean;
+  showPostSubmitOfferButton: boolean;
   updatedAt: Date;
 }
 
@@ -81,6 +83,8 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
     seoDescription: { type: String, default: "Deliver world-class software, AI, cloud, and digital solutions." },
     maintenanceMode: { type: Boolean, default: false },
     showInternshipOfferButton: { type: Boolean, default: false },
+    showDirectOfferPortalLink: { type: Boolean, default: false },
+    showPostSubmitOfferButton: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

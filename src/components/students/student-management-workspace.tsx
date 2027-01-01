@@ -430,6 +430,7 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
         startDate: new Date().toISOString().slice(0, 10),
       });
       queryClient.invalidateQueries({ queryKey: ["student-admin-batches"] });
+      invalidateAll();
     },
     onError: (err: any) => toast.error(err.response?.data?.message || "Failed to create batch"),
   });
@@ -463,6 +464,7 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
       setEvalForm({ action: "Approved", marks: "", remarks: "", improvementSuggestions: "" });
       queryClient.invalidateQueries({ queryKey: ["student-admin-tasks"] });
       queryClient.invalidateQueries({ queryKey: ["student-admin-assignment", selectedAssignmentId] });
+      invalidateAll();
     },
     onError: (err: any) => toast.error(err.response?.data?.message || "Evaluation failed"),
   });
@@ -484,6 +486,7 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
       toast.success("Correction request updated");
       queryClient.invalidateQueries({ queryKey: ["student-admin-corrections"] });
       queryClient.invalidateQueries({ queryKey: ["student-admin-attendance"] });
+      invalidateAll();
     },
   });
 
@@ -550,6 +553,7 @@ export function StudentManagementWorkspace({ mode }: { mode: "admin" | "mentor" 
       setTicketReply("");
       queryClient.invalidateQueries({ queryKey: ["student-admin-ticket-detail", selectedTicketId] });
       queryClient.invalidateQueries({ queryKey: ["student-admin-tickets"] });
+      invalidateAll();
     },
   });
 

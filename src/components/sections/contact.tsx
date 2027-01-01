@@ -37,7 +37,9 @@ type FieldErrors = Partial<
 
 export function ContactSection({ headingAs = "h2" }: { headingAs?: "h1" | "h2" } = {}) {
   const { data: siteSettings } = usePublicSiteSettingsQuery();
-  const showInternshipOfferButton = Boolean(siteSettings?.showInternshipOfferButton);
+  const showPostSubmitOfferButton = Boolean(
+    siteSettings?.showPostSubmitOfferButton ?? siteSettings?.showInternshipOfferButton
+  );
   const [inquiryMode, setInquiryMode] = useState<"project" | "candidate">("project");
   const [formData, setFormData] = useState({
     fullName: "",
@@ -729,8 +731,8 @@ export function ContactSection({ headingAs = "h2" }: { headingAs?: "h1" | "h2" }
             ? "Thank you for applying to Softverra! Our mentorship & hiring team will review your profile and reach out within 24 hours."
             : "Thank you for sharing your scope. Our solution architect will get in touch with a customized roadmap within 24 hours."
         }
-        ctaHref={inquiryMode === "candidate" && showInternshipOfferButton ? "/internship-apply" : undefined}
-        ctaLabel={inquiryMode === "candidate" && showInternshipOfferButton ? "Get Instant Offer Letter" : undefined}
+        ctaHref={inquiryMode === "candidate" && showPostSubmitOfferButton ? "/internship-apply" : undefined}
+        ctaLabel={inquiryMode === "candidate" && showPostSubmitOfferButton ? "Get Instant Offer Letter" : undefined}
       />
     </section>
   );

@@ -375,9 +375,35 @@ export const deleteUser = asyncHandler(async (req: any, res: Response) => {
   if (user) {
     const { ClientAccount } = await import("../models/client.model.js");
     const { Employee } = await import("../models/employee.model.js");
-    await ClientAccount.deleteMany({ $or: [{ userId: id }, { email: user.email }] });
-    await Employee.deleteMany({ $or: [{ userId: id }, { email: user.email }] });
+    const { Student } = await import("../models/student.model.js");
+    const { TaskAssignment } = await import("../models/task-assignment.model.js");
+    const { AttendanceRecord } = await import("../models/attendance-record.model.js");
+    const { StudentSupportTicket } = await import("../models/student-support-ticket.model.js");
+    const { StudentFeePlan } = await import("../models/student-fee-plan.model.js");
+
+    const studentDocs = await Student.find({
+      $or: [{ userId: id }, { email: user.email }],
+    })
+      .select("_id")
+      .lean();
+    const studentIds = studentDocs.map((s) => s._id);
+
+    await Promise.all([
+      ClientAccount.deleteMany({ $or: [{ userId: id }, { email: user.email }] }),
+      Employee.deleteMany({ $or: [{ userId: id }, { email: user.email }] }),
+      ...(studentIds.length > 0
+        ? [
+            Student.deleteMany({ _id: { $in: studentIds } }),
+            TaskAssignment.deleteMany({ studentId: { $in: studentIds } }),
+            AttendanceRecord.deleteMany({ studentId: { $in: studentIds } }),
+            StudentSupportTicket.deleteMany({ studentId: { $in: studentIds } }),
+            StudentFeePlan.deleteMany({ studentId: { $in: studentIds } }),
+          ]
+        : []),
+    ]);
   }
+
+  getIO().to("admin_room").emit("dashboard_update");
 
   await AuditLog.create({
     userId: req.user?.userId,
@@ -1142,11 +1168,8 @@ export const updatePayment = asyncHandler(async (req: Request, res: Response) =>
   return res.status(200).json(new ApiResponse(200, payment, "Payment updated successfully"));
 });
 
-export const deletePayment = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
-  await Payment.findByIdAndDelete(id);
-  getIO().to("admin_room").emit("dashboard_update");
-  return res.status(200).json(new ApiResponse(200, null, "Payment deleted successfully"));
+export const deletePayment = asyncHandler(async (_req: Request, _res: Response) => {
+  throw new ApiError(403, "Payment records are immutable and cannot be deleted.");
 });
 
 // --- PROPOSAL MANAGEMENT ---
@@ -1448,8 +1471,26 @@ export const deleteTicket = asyncHandler(async (req: AuthenticatedRequest, res: 
 
 // --- AUDIT LOGS ---
 export const getAuditLogs = asyncHandler(async (_req: Request, res: Response) => {
-  const logs = await AuditLog.find().sort({ createdAt: -1 }).limit(100);
-  return res.status(200).json(new ApiResponse(200, logs, "Audit logs retrieved successfully"));
+  const logs = await AuditLog.find()
+    .populate("userId", "name email role")
+    .sort({ createdAt: -1 })
+    .limit(200)
+    .lean();
+
+  const enrichedLogs = logs.map((log: any) => {
+    const actionUpper = String(log.action || "").toUpperCase();
+    const isFailure = /(FAILED|DENIED|ERROR|REJECTED|INVALID|LOCKED)/.test(actionUpper);
+    const isWarning =
+      isFailure || /(DELETE|REVOKED|SUSPENDED|BLOCKED|RESET|TERMINAT)/.test(actionUpper);
+
+    return {
+      ...log,
+      severity: log.severity || (isWarning ? "WARNING" : "INFO"),
+      status: log.status || (isFailure ? "FAILED" : "SUCCESS"),
+    };
+  });
+
+  return res.status(200).json(new ApiResponse(200, enrichedLogs, "Audit logs retrieved successfully"));
 });
 
 // --- PERMISSIONS ---
@@ -1910,6 +1951,8 @@ export const getAdminSiteSettings = asyncHandler(async (_req: Request, res: Resp
       seoDescription: "Deliver world-class software, AI, cloud, and digital solutions for modern businesses.",
       maintenanceMode: false,
       showInternshipOfferButton: false,
+      showDirectOfferPortalLink: false,
+      showPostSubmitOfferButton: false,
     });
   }
   return res.status(200).json(new ApiResponse(200, settings, "Site settings retrieved successfully"));
@@ -1931,6 +1974,8 @@ export const updateAdminSiteSettings = asyncHandler(async (req: any, res: Respon
     seoDescription,
     maintenanceMode,
     showInternshipOfferButton,
+    showDirectOfferPortalLink,
+    showPostSubmitOfferButton,
   } = req.body;
 
   let settings = await SiteSettings.findOne();
@@ -1968,6 +2013,12 @@ export const updateAdminSiteSettings = asyncHandler(async (req: any, res: Respon
   if (showInternshipOfferButton !== undefined) {
     settings.showInternshipOfferButton = Boolean(showInternshipOfferButton);
   }
+  if (showDirectOfferPortalLink !== undefined) {
+    settings.showDirectOfferPortalLink = Boolean(showDirectOfferPortalLink);
+  }
+  if (showPostSubmitOfferButton !== undefined) {
+    settings.showPostSubmitOfferButton = Boolean(showPostSubmitOfferButton);
+  }
 
   await settings.save();
   setMaintenanceModeCache(Boolean(settings.maintenanceMode));
@@ -1977,7 +2028,13 @@ export const updateAdminSiteSettings = asyncHandler(async (req: any, res: Respon
     action: "SITE_SETTINGS_UPDATED",
     ipAddress: req.ip || "127.0.0.1",
     userAgent: req.get("user-agent") || "Unknown",
-    details: { siteName, maintenanceMode, showInternshipOfferButton },
+    details: {
+      siteName,
+      maintenanceMode,
+      showInternshipOfferButton,
+      showDirectOfferPortalLink,
+      showPostSubmitOfferButton,
+    },
   });
 
   try {

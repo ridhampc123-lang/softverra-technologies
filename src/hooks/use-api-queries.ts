@@ -208,6 +208,11 @@ export const useUpdateUserMutation = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["adminUsers"] });
       queryClient.invalidateQueries({ queryKey: ["adminMetrics"] });
+      queryClient.invalidateQueries({ queryKey: ["student-admin-dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["student-admin-list"] });
+      queryClient.invalidateQueries({ queryKey: ["adminClients"] });
+      queryClient.invalidateQueries({ queryKey: ["adminEmployees"] });
+      queryClient.invalidateQueries({ queryKey: ["adminAuditLogs"] });
     },
   });
 };
@@ -219,6 +224,11 @@ export const useDeleteUserMutation = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["adminUsers"] });
       queryClient.invalidateQueries({ queryKey: ["adminMetrics"] });
+      queryClient.invalidateQueries({ queryKey: ["student-admin-dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["student-admin-list"] });
+      queryClient.invalidateQueries({ queryKey: ["adminClients"] });
+      queryClient.invalidateQueries({ queryKey: ["adminEmployees"] });
+      queryClient.invalidateQueries({ queryKey: ["adminAuditLogs"] });
     },
   });
 };

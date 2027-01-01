@@ -44,7 +44,8 @@ export default function SiteSettingsCMSPage() {
     seoTitle: "",
     seoDescription: "",
     maintenanceMode: false,
-    showInternshipOfferButton: false,
+    showDirectOfferPortalLink: false,
+    showPostSubmitOfferButton: false,
   });
 
   useEffect(() => {
@@ -83,7 +84,12 @@ export default function SiteSettingsCMSPage() {
         seoTitle: remoteSettings.seoTitle || "",
         seoDescription: remoteSettings.seoDescription || "",
         maintenanceMode: !!remoteSettings.maintenanceMode,
-        showInternshipOfferButton: !!remoteSettings.showInternshipOfferButton,
+        showDirectOfferPortalLink: Boolean(
+          remoteSettings.showDirectOfferPortalLink ?? remoteSettings.showInternshipOfferButton
+        ),
+        showPostSubmitOfferButton: Boolean(
+          remoteSettings.showPostSubmitOfferButton ?? remoteSettings.showInternshipOfferButton
+        ),
       });
     }
   }, [remoteSettings]);
@@ -563,13 +569,26 @@ export default function SiteSettingsCMSPage() {
           <label className="flex items-center gap-3 cursor-pointer">
             <input
               type="checkbox"
-              checked={settings.showInternshipOfferButton}
-              onChange={(e) => setSettings({ ...settings, showInternshipOfferButton: e.target.checked })}
+              checked={settings.showDirectOfferPortalLink}
+              onChange={(e) => setSettings({ ...settings, showDirectOfferPortalLink: e.target.checked })}
               className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
             />
             <div>
-              <span className="font-bold text-slate-800 dark:text-slate-200">Show Internship Offer Letter &amp; Portal Buttons</span>
-              <p className="text-slate-500 dark:text-slate-400 text-[11px]">When enabled, display the Direct Offer Letter Portal link in the internship inquiry popup and the Get Instant Offer Letter button after form submission.</p>
+              <span className="font-bold text-slate-800 dark:text-slate-200">Show Direct Offer Letter Portal Link (Inside Popup)</span>
+              <p className="text-slate-500 dark:text-slate-400 text-[11px]">When enabled, displays the Direct Offer Letter Portal link inside the internship application popup.</p>
+            </div>
+          </label>
+
+          <label className="flex items-center gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={settings.showPostSubmitOfferButton}
+              onChange={(e) => setSettings({ ...settings, showPostSubmitOfferButton: e.target.checked })}
+              className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
+            />
+            <div>
+              <span className="font-bold text-slate-800 dark:text-slate-200">Show Instant Offer Letter Button (After Submit)</span>
+              <p className="text-slate-500 dark:text-slate-400 text-[11px]">When enabled, displays the Get Instant Offer Letter button after submitting an internship application.</p>
             </div>
           </label>
         </div>

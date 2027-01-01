@@ -8,7 +8,6 @@ import {
   useAdminPaymentsQuery,
   useCreateAdminPaymentMutation,
   useUpdateAdminPaymentMutation,
-  useDeleteAdminPaymentMutation,
   useAdminInvoicesQuery,
   useAdminClientsQuery,
 } from "@/hooks/use-api-queries";
@@ -57,7 +56,6 @@ export default function PaymentsPage() {
 
   const createPayment = useCreateAdminPaymentMutation();
   const updatePayment = useUpdateAdminPaymentMutation();
-  const deletePayment = useDeleteAdminPaymentMutation();
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingPayment, setEditingPayment] = useState<any>(null);
@@ -186,14 +184,6 @@ export default function PaymentsPage() {
             className="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
           >
             Edit
-          </button>
-          <button
-            onClick={() =>
-              deletePayment.mutate(row._id, { onSuccess: () => refetchIncome() })
-            }
-            className="px-3 py-1 rounded-lg text-xs font-semibold bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors"
-          >
-            Delete
           </button>
         </div>
       ),
