@@ -34,6 +34,7 @@ export interface ISiteSettings extends Document {
   seoTitle: string;
   seoDescription: string;
   maintenanceMode: boolean;
+  showInternshipOfferButton: boolean;
   updatedAt: Date;
 }
 
@@ -79,6 +80,7 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
     seoTitle: { type: String, default: "Softverra Technologies — Enterprise Digital Engineering" },
     seoDescription: { type: String, default: "Deliver world-class software, AI, cloud, and digital solutions." },
     maintenanceMode: { type: Boolean, default: false },
+    showInternshipOfferButton: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

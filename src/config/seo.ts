@@ -27,9 +27,13 @@ export function createMetadata(overrides: Metadata = {}): Metadata {
     description: seoConfig.description,
     alternates: { canonical: siteConfig.url },
     icons: {
-      icon: "/icon.png",
-      shortcut: "/favicon.ico",
-      apple: "/apple-icon.png",
+      icon: [
+        { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+        { url: "/icon.png", sizes: "512x512", type: "image/png" },
+      ],
+      apple: [
+        { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
+      ],
     },
     openGraph: {
       type: "website",
@@ -41,8 +45,8 @@ export function createMetadata(overrides: Metadata = {}): Metadata {
       images: [
         {
           url: seoConfig.openGraphImage,
-          width: 1200,
-          height: 630,
+          width: 1780,
+          height: 415,
           alt: `${siteConfig.name} — Software Development & AI Solutions`,
         },
       ],
@@ -117,8 +121,8 @@ export function buildPageMetadata({
       images: [
         {
           url: seoConfig.openGraphImage,
-          width: 1200,
-          height: 630,
+          width: 1780,
+          height: 415,
           alt: `${title} — ${siteConfig.name}`,
         },
       ],

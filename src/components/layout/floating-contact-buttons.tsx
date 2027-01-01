@@ -31,6 +31,7 @@ type ModalFieldErrors = Partial<Record<"fullName" | "email" | "phone" | "resume"
 
 function FloatingContactButtons() {
   const { data: siteSettings } = usePublicSiteSettingsQuery()
+  const showInternshipOfferButton = Boolean(siteSettings?.showInternshipOfferButton)
   const contactPhone = siteSettings?.contactPhone || navigationConfig.contact.phone
   const contactEmail = siteSettings?.contactEmail || navigationConfig.contact.email
   const whatsappMessage = siteSettings?.whatsappMessage || siteConfig.whatsappMessage
@@ -243,13 +244,15 @@ function FloatingContactButtons() {
                     Thank you for applying. Our mentorship team will contact you via WhatsApp/Email shortly.
                   </p>
                   <div className="flex items-center justify-center gap-3 pt-2">
-                    <Link
-                      href="/internship-apply"
-                      onClick={() => setOpenForm(false)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700"
-                    >
-                      Get Instant Offer Letter <ExternalLink className="w-3.5 h-3.5" />
-                    </Link>
+                    {showInternshipOfferButton && (
+                      <Link
+                        href="/internship-apply"
+                        onClick={() => setOpenForm(false)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700"
+                      >
+                        Get Instant Offer Letter <ExternalLink className="w-3.5 h-3.5" />
+                      </Link>
+                    )}
                     <button
                       type="button"
                       onClick={() => setOpenForm(false)}
@@ -412,14 +415,16 @@ function FloatingContactButtons() {
                     />
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                    <Link
-                      href="/internship-apply"
-                      onClick={() => setOpenForm(false)}
-                      className="text-xs text-blue-400 hover:underline inline-flex items-center gap-1"
-                    >
-                      Direct Offer Letter Portal <ExternalLink className="w-3 h-3" />
-                    </Link>
+                  <div className={cn("flex flex-wrap items-center gap-3 pt-2", showInternshipOfferButton ? "justify-between" : "justify-end")}>
+                    {showInternshipOfferButton && (
+                      <Link
+                        href="/internship-apply"
+                        onClick={() => setOpenForm(false)}
+                        className="text-xs text-blue-400 hover:underline inline-flex items-center gap-1"
+                      >
+                        Direct Offer Letter Portal <ExternalLink className="w-3 h-3" />
+                      </Link>
+                    )}
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
@@ -454,8 +459,8 @@ function FloatingContactButtons() {
         onClose={() => setSuccess(false)}
         title="Application Submitted Successfully!"
         subtitle="Thank you for applying to Softverra! Our mentorship & hiring team will reach out to you via WhatsApp & Email within 24 hours."
-        ctaHref="/internship-apply"
-        ctaLabel="Get Instant Offer Letter"
+        ctaHref={showInternshipOfferButton ? "/internship-apply" : undefined}
+        ctaLabel={showInternshipOfferButton ? "Get Instant Offer Letter" : undefined}
       />
     </>
   )

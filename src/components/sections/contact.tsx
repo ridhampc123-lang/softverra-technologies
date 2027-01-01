@@ -6,6 +6,7 @@ import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/config/site";
 import { SectionTitle } from "@/components/common/section-title";
 import { submitLeadInquiry } from "@/lib/api/public-api";
+import { usePublicSiteSettingsQuery } from "@/hooks/use-api-queries";
 import { CelebrationModal } from "@/components/common/celebration-modal";
 import {
   Send,
@@ -35,6 +36,8 @@ type FieldErrors = Partial<
 >;
 
 export function ContactSection({ headingAs = "h2" }: { headingAs?: "h1" | "h2" } = {}) {
+  const { data: siteSettings } = usePublicSiteSettingsQuery();
+  const showInternshipOfferButton = Boolean(siteSettings?.showInternshipOfferButton);
   const [inquiryMode, setInquiryMode] = useState<"project" | "candidate">("project");
   const [formData, setFormData] = useState({
     fullName: "",
@@ -726,8 +729,8 @@ export function ContactSection({ headingAs = "h2" }: { headingAs?: "h1" | "h2" }
             ? "Thank you for applying to Softverra! Our mentorship & hiring team will review your profile and reach out within 24 hours."
             : "Thank you for sharing your scope. Our solution architect will get in touch with a customized roadmap within 24 hours."
         }
-        ctaHref={inquiryMode === "candidate" ? "/internship-apply" : undefined}
-        ctaLabel={inquiryMode === "candidate" ? "Get Instant Offer Letter" : undefined}
+        ctaHref={inquiryMode === "candidate" && showInternshipOfferButton ? "/internship-apply" : undefined}
+        ctaLabel={inquiryMode === "candidate" && showInternshipOfferButton ? "Get Instant Offer Letter" : undefined}
       />
     </section>
   );

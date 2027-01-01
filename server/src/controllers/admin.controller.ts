@@ -1909,6 +1909,7 @@ export const getAdminSiteSettings = asyncHandler(async (_req: Request, res: Resp
       seoTitle: "Softverra Technologies — Enterprise Digital Engineering & AI Solutions",
       seoDescription: "Deliver world-class software, AI, cloud, and digital solutions for modern businesses.",
       maintenanceMode: false,
+      showInternshipOfferButton: false,
     });
   }
   return res.status(200).json(new ApiResponse(200, settings, "Site settings retrieved successfully"));
@@ -1929,6 +1930,7 @@ export const updateAdminSiteSettings = asyncHandler(async (req: any, res: Respon
     seoTitle,
     seoDescription,
     maintenanceMode,
+    showInternshipOfferButton,
   } = req.body;
 
   let settings = await SiteSettings.findOne();
@@ -1963,6 +1965,9 @@ export const updateAdminSiteSettings = asyncHandler(async (req: any, res: Respon
   if (seoTitle !== undefined) settings.seoTitle = seoTitle;
   if (seoDescription !== undefined) settings.seoDescription = seoDescription;
   if (maintenanceMode !== undefined) settings.maintenanceMode = maintenanceMode;
+  if (showInternshipOfferButton !== undefined) {
+    settings.showInternshipOfferButton = Boolean(showInternshipOfferButton);
+  }
 
   await settings.save();
   setMaintenanceModeCache(Boolean(settings.maintenanceMode));
@@ -1972,7 +1977,7 @@ export const updateAdminSiteSettings = asyncHandler(async (req: any, res: Respon
     action: "SITE_SETTINGS_UPDATED",
     ipAddress: req.ip || "127.0.0.1",
     userAgent: req.get("user-agent") || "Unknown",
-    details: { siteName, maintenanceMode },
+    details: { siteName, maintenanceMode, showInternshipOfferButton },
   });
 
   try {

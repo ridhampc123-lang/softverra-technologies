@@ -15,20 +15,28 @@ import {
   CTA 
 } from "@/components/sections";
 
-export const metadata: Metadata = buildPageMetadata({
-  title: "Software Development & AI Solutions Company in India",
-  description:
-    "Softverra Technologies is a software development and IT solutions company in Ahmedabad, Gujarat, India building custom web apps, mobile apps, AI solutions, SaaS platforms, and cloud systems.",
-  path: "/",
-  keywords: [
-    "software development company India",
-    "software development company Ahmedabad",
-    "custom software development company",
-    "web development company India",
-    "AI development company India",
-    "IT company Gujarat",
-  ],
-});
+export const metadata: Metadata = {
+  ...buildPageMetadata({
+    title: "Software Development & AI Solutions Company in India",
+    description:
+      "Softverra Technologies is a software development and IT solutions company in Ahmedabad, Gujarat, India building custom web apps, mobile apps, AI solutions, SaaS platforms, and cloud systems.",
+    path: "/",
+    keywords: [
+      "Softverra",
+      "Softverra Technologies",
+      "softverra.tech",
+      "software development company India",
+      "software development company Ahmedabad",
+      "custom software development company",
+      "web development company India",
+      "AI development company India",
+      "IT company Gujarat",
+    ],
+  }),
+  title: {
+    absolute: "Softverra Technologies | Software Development & AI Solutions in India",
+  },
+};
 
 export default function MarketingHomePage() {
   return (

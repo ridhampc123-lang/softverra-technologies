@@ -32,6 +32,7 @@ export interface PublicSiteSettings {
     secondaryCtaHref?: string;
   };
   maintenanceMode?: boolean;
+  showInternshipOfferButton?: boolean;
 }
 
 export const getPublicSiteSettings = async (): Promise<PublicSiteSettings | null> => {

@@ -1,5 +1,5 @@
 const appUrl = (
-  process.env.NEXT_PUBLIC_APP_URL || "https://www.softverra.tech"
+  process.env.NEXT_PUBLIC_APP_URL || "https://softverra.tech"
 ).replace(/\/$/, "");
 
 export const siteConfig = {
@@ -9,7 +9,7 @@ export const siteConfig = {
   description:
     "Custom software development, web & mobile apps, AI solutions, SaaS engineering, and cloud DevOps from Ahmedabad, Gujarat, India for global businesses.",
   url: appUrl,
-  primaryDomain: "https://www.softverra.tech",
+  primaryDomain: "https://softverra.tech",
   locale: "en_IN",
   language: "en",
   contactEmail: "softverra.tech@gmail.com",

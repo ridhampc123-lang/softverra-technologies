@@ -44,6 +44,7 @@ export default function SiteSettingsCMSPage() {
     seoTitle: "",
     seoDescription: "",
     maintenanceMode: false,
+    showInternshipOfferButton: false,
   });
 
   useEffect(() => {
@@ -82,6 +83,7 @@ export default function SiteSettingsCMSPage() {
         seoTitle: remoteSettings.seoTitle || "",
         seoDescription: remoteSettings.seoDescription || "",
         maintenanceMode: !!remoteSettings.maintenanceMode,
+        showInternshipOfferButton: !!remoteSettings.showInternshipOfferButton,
       });
     }
   }, [remoteSettings]);
@@ -555,6 +557,19 @@ export default function SiteSettingsCMSPage() {
             <div>
               <span className="font-bold text-slate-800 dark:text-slate-200">Maintenance Mode</span>
               <p className="text-slate-500 dark:text-slate-400 text-[11px]">When active, display a maintenance notice to standard visitors while allowing administrators to log in.</p>
+            </div>
+          </label>
+
+          <label className="flex items-center gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={settings.showInternshipOfferButton}
+              onChange={(e) => setSettings({ ...settings, showInternshipOfferButton: e.target.checked })}
+              className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
+            />
+            <div>
+              <span className="font-bold text-slate-800 dark:text-slate-200">Show Internship Offer Letter &amp; Portal Buttons</span>
+              <p className="text-slate-500 dark:text-slate-400 text-[11px]">When enabled, display the Direct Offer Letter Portal link in the internship inquiry popup and the Get Instant Offer Letter button after form submission.</p>
             </div>
           </label>
         </div>

@@ -5,8 +5,15 @@ const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: siteConfig.name,
+  alternateName: ["Softverra", "Softverra Tech"],
   url: siteConfig.url,
-  logo: absoluteUrl("/logos/softverra-logo.png"),
+  logo: {
+    "@type": "ImageObject",
+    url: absoluteUrl("/icon.png"),
+    width: 512,
+    height: 512,
+  },
+  image: absoluteUrl("/logos/softverra-logo.png"),
   description: siteConfig.description,
   address: {
     "@type": "PostalAddress",
@@ -48,6 +55,7 @@ const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: siteConfig.name,
+  alternateName: siteConfig.shortName,
   url: siteConfig.url,
   inLanguage: "en-IN",
 };

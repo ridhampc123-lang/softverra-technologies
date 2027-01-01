@@ -41,8 +41,8 @@ export function CelebrationModal({
   onClose,
   title = "Application Submitted Successfully!",
   subtitle = "Thank you for applying to Softverra! Our mentorship & hiring team will reach out to you via WhatsApp & Email within 24 hours.",
-  ctaHref = "/internship-apply",
-  ctaLabel = "Get Instant Offer Letter",
+  ctaHref,
+  ctaLabel,
 }: CelebrationModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
