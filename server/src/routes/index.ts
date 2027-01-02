@@ -16,6 +16,7 @@ import studentAdminRoutes from "./student-admin.routes.js";
 import lmsRoutes from "./lms.routes.js";
 import certificateApplicantRoutes from "./certificate-applicant.routes.js";
 import { internshipOfferPublicRouter } from "./internship-offer.routes.js";
+import mailRoutes from "./mail.routes.js";
 
 const router = Router();
 
@@ -38,5 +39,6 @@ router.use("/admin/lms", lmsRoutes);
 router.use("/mentor/lms", lmsRoutes);
 router.use("/certificates", certificateApplicantRoutes);
 router.use("/internship-offers", internshipOfferPublicRouter);
+router.use("/mail", mailRoutes);
 
 export default router;

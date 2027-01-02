@@ -12,7 +12,7 @@ import {
   MessageSquare, LifeBuoy, FileSpreadsheet, CreditCard, ScrollText, PenTool,
   FolderOpen, LineChart, PieChart, LayoutTemplate, PenBox, FolderHeart, ShieldCheck,
   Image as ImageIcon, Key, History, Settings, ChevronLeft, ChevronRight, Sparkles,
-  Coins, Database, GraduationCap, Award, FileText
+  Coins, Database, GraduationCap, Award, FileText, Mail
 } from "lucide-react";
 
 const navGroups = [
@@ -68,6 +68,7 @@ const navGroups = [
   {
     title: "Communication",
     items: [
+      { label: "Mail Center", href: "/admin/mail", icon: Mail },
       { label: "Meetings", href: "/admin/meetings", icon: Video },
       { label: "Calendar", href: "/admin/calendar", icon: Calendar },
       { label: "Messages", href: "/admin/messages", icon: MessageSquare },

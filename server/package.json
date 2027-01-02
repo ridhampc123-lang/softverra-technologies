@@ -15,9 +15,11 @@
     "test:rbac": "tsx src/scripts/test-rbac-security.ts",
     "test:career-assistance": "tsx src/scripts/test-career-assistance.ts",
     "test:certificates": "tsx src/scripts/test-certificates.ts",
-    "test:security": "tsx src/scripts/test-security-hardening.ts"
+    "test:security": "tsx src/scripts/test-security-hardening.ts",
+    "test:mail": "tsx src/scripts/test-mail-center.ts"
   },
   "dependencies": {
+    "@types/sanitize-html": "^2.16.2",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.6.0",
     "compression": "^1.8.0",
@@ -26,6 +28,7 @@
     "dotenv": "^17.3.0",
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",
+    "googleapis": "^191.0.0",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.12.1",
@@ -35,6 +38,7 @@
     "pdfkit": "^0.21.0",
     "qrcode": "^1.5.4",
     "razorpay": "^2.9.8",
+    "sanitize-html": "^2.19.0",
     "socket.io": "^4.8.1",
     "xlsx": "^0.18.5",
     "zod": "^3.24.2"

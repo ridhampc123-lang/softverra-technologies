@@ -12,6 +12,7 @@ import { initSocketIO } from "./socket/index.js";
 import { seedDatabase } from "./seed/seed.js";
 import { syncPermissionRegistryToDB } from "./registry/permission-registry.js";
 import { syncMaintenanceModeFromDB } from "./middleware/maintenance.middleware.js";
+import { startMailSyncScheduler } from "./services/mail/email-sync.service.js";
 
 const PORT = process.env.PORT || 5000;
 const httpServer = createServer(app);
@@ -24,6 +25,7 @@ connectDB().then(async () => {
   await syncPermissionRegistryToDB();
   await syncMaintenanceModeFromDB();
   await seedDatabase();
+  startMailSyncScheduler();
   httpServer.listen(PORT, () => {
     console.log(`[Server] Softverra API Engine running on http://localhost:${PORT}`);
     console.log(`[Socket.IO] Real-time engine ready on ws://localhost:${PORT}`);
